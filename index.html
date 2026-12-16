@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>CLUMPAK server</title>
+    
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <!--<link href="bootstrap-5.3.3-dist/css/bootstrap.min.css" rel="stylesheet">-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" type="text/css" href="css/clumpak_new.css">
+    <script>
+    
+        $(document).ready(function () {
+
+            $.ajax({
+                dataType: "json",
+                url: "/cgi-bin/clumpak/SmokeTestsFlagGetter.cgi",
+                success: function (data) {
+                    if (data) {
+                        EnableSubmission();
+                    }
+                    else {
+                        DisableSubmission();
+                    }
+                },
+                error: function (data) {
+                    DisableSubmission();
+                }
+            });
+            
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+	    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+        }); 
+
+        function EnableSubmission() {
+            $('#formContentBox :input').prop('disabled', false);
+            $('#maintenanceMsg').hide();
+        }
+
+        function DisableSubmission() {
+            $('#formContentBox :input').prop('disabled', true);
+            $('#maintenanceMsg').show();
+        }
+
+
+        $(function () {
+            $("#popoverStructure").popover();
+            $("#popoverPopulations").popover();
+            $("#popoverLabels").popover();
+            $("#popoverDrawparams").popover();
+            $("#popoverColors").popover();
+            $("#popoverStructureFormat").popover();
+            $("#popoverAdmixtureFormat").popover();
+			$("#popoverUserConsent").popover();
+			
+
+
+        });
+
+        function OnClickSTRUCTURE() {
+            //document.getElementById('populations_div').style.visibility = 'hidden';
+            document.getElementById('labels_div').style.display = 'inline';
+			document.getElementById('labels_div').style.visibility = 'visible';
+
+			document.getElementById('populations_div').style.display = 'none';
+			
+            //document.getElementById("populations_file").required = false;
+
+        }
+
+        function OnClickADMIXTURE() {
+            document.getElementById('populations_div').style.display = 'inline';
+			document.getElementById('populations_div').style.visibility = 'visible';
+			document.getElementById('labels_div').style.display = 'none';
+            //document.getElementById("populations_file").required = true;
+        }
+
+        function OnClickDynamic() {
+            document.getElementById('MCL_threshold').style.visibility = 'hidden';
+        }
+
+        function OnClickUserDefined() {
+            document.getElementById('MCL_threshold').style.visibility = 'visible';
+        }
+
+
+        function MCL_MinClusterFraction_OnClickDefault() {
+            document.getElementById('MCL_MinClusterFraction_threshold').style.visibility = 'hidden';
+        }
+
+        function MCL_MinClusterFraction_OnClickUserDefined() {
+            document.getElementById('MCL_MinClusterFraction_threshold').style.visibility = 'visible';
+        }
+
+        function showSearchMethod() {
+			document.getElementById('search_method').style.display = 'inline';
+			showGreedyOptions();
+			showCLUMPP_repeats();
+			document.getElementById('writeClumppParams').value = "true";
+        }
+
+        function hideSearchMethod() {
+			document.getElementById('search_method').style.display = 'none';
+        }
+
+        function showGreedyOptions() {
+			document.getElementById('greedy_options').style.display = 'inline';
+        }
+
+        function hideGreedyOptions() {
+			document.getElementById('greedy_options').style.display = 'none';
+        }
+		
+        function showCLUMPP_repeats() {
+			document.getElementById('CLUMPP_repeats').style.display = 'inline';
+        }
+
+        function hideCLUMPP_repeats() {
+			document.getElementById('CLUMPP_repeats').style.display = 'none';
+        }
+
+        function myOnLoad() {
+            document.getElementById('MCL_threshold').style.visibility = 'hidden';
+            //document.getElementById('populations_div').style.visibility = 'hidden';
+			OnClickSTRUCTURE();
+            document.getElementById('MCL_MinClusterFraction_threshold').style.visibility = 'hidden';
+			hideSearchMethod();
+			hideGreedyOptions();
+			hideCLUMPP_repeats();
+			document.getElementById('writeClumppParams').value = "false";
+			//$("#writeClumppParams").val("false");
+        }
+
+    </script>
+
+
+</head>
+
+<body onload="javascript:myOnLoad()">
+    <div class="container">
+
+        <!-- Static navbar -->
+        <nav class="navbar navbar-expand-lg bg-body-tertiary" role="navigation">
+	    <div class="container-fluid">
+		    <!--<nav class="navbar-header">
+		        <button type="button" class="navbar-toggler" data-bs-popper="none" data-target=".navbar-collapse">
+		            <span class="sr-only">Toggle navigation</span>
+		            <span class="icon-bar"></span>
+		            <span class="icon-bar"></span>
+		            <span class="icon-bar"></span>
+		        </button>
+		    </nav>-->
+		    <nav class="collapse navbar-collapse">
+		        <ul class="navbar-nav">
+		            <li class="nav-item active"><a class="nav-link active" href="index.html"><font color="#555555">Main Pipline</font></a></li>
+		            <li class="nav-item"><a class="nav-link" href="distruct.html">Distruct for many K's</a></li>
+		            <li class="nav-item"><a class="nav-link" href="compareDifferentPrograms.html">Compare</a></li>
+		            <li class="nav-item"><a class="nav-link" href="bestK.html">Best K</a></li>
+		            <li class="nav-item"><a class="nav-link" href="download.html">Download</a></li>
+		            <li class="nav-item"><a class="nav-link" href="help.html">Help</a></li>
+		            <li class="nav-item"><a class="nav-link" href="contact.html">Contact & Citing</a></li>
+		            <li class="nav-item"><a class="nav-link" href="issues.html">Issues</a></li>
+		        </ul>
+		    </nav>
+            </div>
+        </nav>     <!-- Static navbar -->
+
+        <div class="row">
+            <div class="col-md-10" align=center><font color=black size="3">Prof. Itay Mayrose Lab - Plant Evolution, bioinformatics, & comparative genomics</font></div>
+			<div class="col-md-1">  </div>
+            <div class="col-md-10" align=center><h1 class="small">Clumpak - <u>Clu</u>ster <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <i><u>K</u></i></h1></div><br>
+            
+            <div class="col-md-1"> </div>
+        </div>
+
+        <!-- jumbotron -->
+        <div class="jumbotron">
+ 
+			<br>
+            <p><font size=5 color="#DB0400"><b>IMPORTANT NOTICE:</b></font></p>
+                <font color="#DB0400" size="4">
+                    This is a temporary site for your convenience. Our permanent website is temporarily down due to serious security problems. If you run into problems please email <a href="mailto:#"><i>evolseq@tauex.tau.ac.il</i></a> and specify the job ID.
+                    <br>If you haven't received any results within a few hours, please contact us and re-submit. See <a href="issues.html"><i>Known Issues</i></a>.  Thank you!<br>
+					
+                </font>
+            </p>
+            <br />
+            <!--<div class="content_box" style="display:none" id="maintenanceMsg">
+
+                <p><font size=6 color="#DB0400"><b>The server is currently unavailable due to maintenance work. Please try again in a few hours.</b></font></p>
+                <br />
+            </div>-->
+
+            
+            <h2>Main Pipeline</h2>
+            <br>
+            <div id="mainPipe"></div>
+            <div class="content_box_top"></div>
+    
+            <div class="content_box" style="display:block" id="formContentBox">
+    
+                <p>CLUMPAK - <u>Clu</u>stering <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <u>K</u> - was developed in order to aid users analyse the results of STRUCTURE-like programs. The software offers a few alternative modes of action, please go to the <a href="help.html"><i>Help</i></a> section for detailed about these modes.</p>
+                <p>The main pipeline offers a full pipeline for the summation and graphical representation of the results previously obtained by the user using a STRUCTURE-like program. The input files required by the main pipeline are the Q-matrices obtained by STRUCTURE, or by other STRUCTURE-like programs, properly formatted to match one of the two input formats supported by CLUMPAK. We currently support up to 5000 individuals in a dataset, due to graphical constraints. Since STRUCTURE format is fully supported, STRUCTURE runs do not have to be modified and can be submitted as is. STRUCTURE runs can also be truncated, such that each run is reduced to the Q-matrix part. See the <a href="help.html"><i>Help</i></a> section or the links below for examples. An optional input that affects the graphical representation of the results is a file containing population codes and names, in the order that the user wishes to see in the results. For further details on supported formats and how to zip input files please refer to the <a href="help.html"><i>Help</i></a> section.</p>
+
+                <br>
+
+                
+                <div class="cleaner h30"></div>
+                <div class="col_w320 float_l">
+
+                    <!-- Instructions link and content -->
+                    <h3>Run Main Pipeline (click for<a data-bs-toggle="collapse" data-bs-target="#demo"><i> Instructions</i></a>):</h3>
+                    <div id="demo" class="collapse">
+                        <p>The required input is the entire or part of the output of STRUCTURE (or STRUCTURE-like) runs, which were produced for the same data set for a range of K values. For example, the input might be made of 10 runs for each K value, with K ranging between 2 to 10. We currently support up to 5000 individuals in a dataset, due to graphical constraints. CLUMPAK fully supports STRUCTURE format, so STRUCTURE outputs do not require any modification. For other STRUCTURE-like programs, small modifications might be required. Please refer to the <a href="help.html"><i>Help</i></a> section for a detailed discussion of the formats supported.</p>
+                        <p>If you are using Linux, you can use the command \91zip\92 to zip result files. If you are using Windows, you can use WinRAR with the \91zip\92 option to zip files. Result files can be zipped together as one zip regardless of their K value, or zipped separately for each K, and then zipped together to one final zip. Zip files can contain sub-folders or sub-zips, but CLUMPAK expects text files and zip files only. Other files will generate an error.</p>
+                        <p>A second input file, which is optional and affects only the graphical display of the results, is a text file which contains two columns: the first column contains the population code (an integer) for each population, and the second column contains the population name. This format of this file is identical to the format of INFILE_LABEL_BELOW in DISTRUCT. If the file is found, the input order of populations on the rows of the file will be used for the left-right order of graphing of populations. If this file is not provided, the default is to print the population codes as labels.</p>
+                        <p>If you are zipping your files on Windows, we recommend using WinRAR with the 'zip' option. Linux users can use the 'zip' command.</p>
+                        <br>
+                    </div>
+                    <!-- Instructions link and content -->
+                    <form name="structureServerForm" method="post" action="/cgi-bin/clumpak/CLUMPAK.cgi" enctype="multipart/form-data">
+                    
+                      
+                        <div>
+                            <p>
+                                Upload zip file containing STRUCTURE/ADMIXTURE runs:
+                                
+                                <!--<a id="popoverStructure" data-bs-trigger="hover" class="btn btn-default" rel="popover" data-bs-html="true" data-bs-content="This zip should contain:<br> separate zip files, each with runs for a single K value <br> OR <br>a zip file containing all your runs together <br> (not separated according to K)">?</a>-->
+                                
+                                <a id="popoverStructure" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="This zip should contain:<br> separate zip files, each with runs for a single K value <br> OR <br>a zip file containing all your runs together <br> (not separated according to K)">?</a>
+                                
+                                <br>
+                                <input type="file" name="structureZipFile" required accept="*.zip"></input> <!-- MichalD: I added the * before the zip to enable the button to work 13.9.2017-->
+                            </p>
+
+                            Please indicate the format of the uploaded result files:
+
+                            <br>
+                            <label style="font-weight:normal">
+                                <input type="radio" name="inputtype" value="structure" onclick="javascript:OnClickSTRUCTURE()" required checked="checked"> STRUCTURE
+                            </label>
+                            <a id="popoverStructureFormat" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="choose this option if your results were generated using STRUCTURE">?</a>
+                            <a href="download/input examples/Structure_toy_data.zip" download><i> example</i></a>
+                            <br>
+                            <label style="font-weight:normal">
+                                <input type="radio" name="inputtype" value="admixture" onclick="javascript:OnClickADMIXTURE()" required> ADMIXTURE
+                            </label>
+                            <a id="popoverAdmixtureFormat" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="choose this option if your results were generated using a STRUCTURE-like program other than STRUCTURE, and are uploaded as simple Q-matrices. ">?</a>
+                            <a href="download/input examples/Admixture_toy_data.zip" download><i> example</i></a>
+
+
+                            <div id="populations_div">
+                                <p>
+                                    Upload populations file (optional):
+                                    <a id="popoverPopulations" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="This file contains the population codes for the data provided in simple Q-matrix format. The number and order of individuals should match the data. Please see the manual for further details. ">?</a>
+                                    <a href="download/input examples/populations_file.txt" download><i> example</i></a>
+                                    <input type="file" id="populations_file" name="populations_file"></input>
+                                </p>
+                            </div>
+
+								
+                        </div>
+
+                        <div id="labels_div">
+                            <p>
+                                Upload labels file for DISTRUCT (optional):
+                                <a id="popoverLabels" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="Please see the manual for details of the label file format">?</a>
+                                <a href="download/input examples/toy_data_labels.txt" download><i> example</i></a>
+                                <input type="file" name="distructLabelsFile">
+                            </p>
+                        </div>
+						
+                        <!-- advanced link and content -->
+                        <p>
+                            <!--<input type="button" value="Advanced Options" data-toggle="collapse" data-target="#advanced">-->
+                            <input type="button" value="Advanced Options" data-bs-toggle="collapse" data-bs-target="#advanced">
+                        </p>
+
+                        <div id="advanced" class="collapse">
+                            <div class="panel-body">
+                                <p><b><u>Computational:</b></u><p>
+
+									<p>
+										CLUMPP: default parameters are the LargeKGreedy algorithm, random input order, and 2000 repeats
+										<input type="button" value="Edit parameters" onclick="javascript:showSearchMethod()">
+										<INPUT type="hidden" id="writeClumppParams" name="writeClumppParams">
+									</p>
+
+									<div id="search_method">
+										<p>
+										Search method: <br>
+										<input type="radio" name="search_method_radioBtn" value="1" onclick="javascript:hideGreedyOptions()"> Full search<br>
+										<input type="radio" name="search_method_radioBtn" value="2" onclick="javascript:showGreedyOptions()"> Greedy<br>
+										<input type="radio" name="search_method_radioBtn" value="3" onclick="javascript:showGreedyOptions()" checked=""> LargeKGreedy<br>
+										</p>
+										
+										<div id="greedy_options">
+											<!--p style="padding-left: 50px;">
+											Greedy options: <br>
+											<input type="radio" name="greedy_options_radioBtn" value="1" onclick="javascript:hideCLUMPP_repeats()"> All possible input orders<br>
+											<input type="radio" name="greedy_options_radioBtn" value="2" onclick="javascript:showCLUMPP_repeats()" checked=""> random input orders<br>
+											</p-->
+											
+											<div style="padding-left: 50px;" id="CLUMPP_repeats">
+												Please choose the number of random input orders repeats: <input type="number" name="CLUMPP_repeats" step="100" min="500" max="10000" value="2000"> <br>	
+											</div> <!-- CLUMPP_repeats -->
+
+										</div> <!-- greedy_options -->
+									</div> <!-- search_method -->
+
+										
+
+									
+
+
+                                    <hr>
+                                    <p>MCL: threshold for similarity scores:</p>
+                                    <input type="radio" name="MCL_type" value="default" onclick="javascript:OnClickDynamic()" checked=""> Default (dynamic)<br>
+                                    <input type="radio" name="MCL_type" value="UserDefined" onclick="javascript:OnClickUserDefined()"> User Defined: (0&#8804;X<1)
+                                        <input type="number" id="MCL_threshold" name="MCL_threshold" step="0.01" min="0" max="0.99" value="0.50">
+                                        <br>
+
+                                        <hr>
+                                        <p>DISTRUCT: threshold for minimal cluster size:</p>
+                                        <input type="radio" name="MCL_MinClusterFraction_radioBtn" value="default" onclick="javascript:MCL_MinClusterFraction_OnClickDefault()" checked=""> Default<br>
+                                        <input type="radio" name="MCL_MinClusterFraction_radioBtn" value="UserDefined" onclick="javascript:MCL_MinClusterFraction_OnClickUserDefined()"> User Defined: (0&#8804;X<1)
+                                            <input type="number" id="MCL_MinClusterFraction_threshold" name="MCL_MinClusterFraction_threshold" step="0.05" min="0" max="0.95" value="0.50">
+                                            <br>
+
+
+
+                                            <hr style="height:1px; border:none; color:#000; background-color:#000;">
+                                            <p><b><u>Graphical:</b></u><p>
+
+                                                <div>
+
+                                                    Upload a <i>drawparams</i> file (optional):
+                                                    <a id="popoverDrawparams" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="This file is identical to the drawparams file used by DISTRUCT. Please see the manual for details">?</a>
+                                                    <a href="download/input examples/drawparams.txt"><i> example</i></a>
+                                                    <input type="file" name="drawparamsFile" />
+
+                                                </div>
+
+                                                <hr>
+                                                <div>
+                                            <p>
+                                                Upload a colors file (optional):
+                                                <a id="popoverColors" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-html="true" class="tooltip-link" data-bs-title="This file specifies the colors to be used by DISTRUCT. Please see the manual for details">?</a>
+                                                <a href="download/input examples/colors_file.txt"><i> example</i></a>
+                                                <input type="file" name="colorsFile" />
+                                            </p>
+                            </div>
+
+                        </div>
+                </div>
+                <!-- advanced link and content -->
+
+                
+                <div class="form-group">
+                    <label for="inputEmail">Email address</label>
+                    <input type="email" class="form-control" name="inputEmail" placeholder="Enter email" required>
+                </div>
+				<input checked type="checkbox" name="user_consent" id="user_consent" value="on"> I agree that the data I submit will be used anonymously for performance evaluation
+				<a id="popoverUserConsent" data-trigger="hover" class="btn btn-default" rel="popover" data-html="true" data-content="We aim to improve the computational efficiency of the web server. By clicking this checkbox I allow my data to be used for performance evaluation purposes and not forany other purpose. The data will be used anonymously (i.e., as pure Q-matrices), and any additional details will be removed.">?</a>
+				<br>
+                <br>
+                <div>
+                    <p>
+                        <input type="submit" name="Submit" value="Submit Form" id="submitFormBtn" />
+                    </p>
+                </div>
+                </form>
+            </div>
+            <div class="col_w320 float_r">
+            </div>
+
+
+        </div>
+    </div>      <!-- jumbotron -->
+    </div> <!-- /container -->
+    <!-- Bootstrap core JavaScript
+    ================================================== -->
+    <!-- Placed at the end of the document so the pages load faster -->
+    <!--<script src="bootstrap-3.0.3/dist/js/bootstrap.min.js"></script>-->
+    <!--<script src="bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="js/googleAnalytics.js"></script>
+	
+</body>
+</html>

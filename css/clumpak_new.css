@@ -1,0 +1,161 @@
+
+		html {
+		 overflow-y: -moz-scrollbars-vertical;
+		 overflow-y: scroll;
+		}
+
+		body 
+		{
+			/*background-image:url('http://clumpak.tau.ac.il/img/edited_cells2.jpg');*/
+			/*background-size:100%; */
+			background: #F9F9F7 url('/clumpak/img/a1.gif') repeat-x;
+			
+			padding-top: 0px;
+			padding-bottom: 0px;
+			font-family: Helvetica, Arial, sans-serif;
+			
+		}
+
+
+		h1.small {
+			font-variant:small-caps;
+			display: inline;	
+			font-size: 50px;
+		}
+
+		.navbar 
+		{
+			margin-bottom: 0px;
+			border: 0px;
+			background-color: #B0C27C;
+		}
+
+		.container-fluid
+		{
+			background-color: #B0C27C;
+			margin-top: -10px;
+			margin-bottom: -10px;
+		}
+		
+		.collapse .navbar-collapse
+		{
+			background-color: #B0C27C;
+			margin-top: 0px;
+			margin-bottom: -20px;
+			margin-right: 0px;
+			margin-left: 0px;
+			font-size: 20px;
+			padding-left: 55px;
+			padding-right: 55px;
+
+		}
+		
+		.navbar-nav
+		{
+			background-color: #B0C27C;
+			margin-top: 0px;
+			margin-bottom: 0px;
+			margin-right: 0px;
+			margin-left: 0px;
+			font-size: 20px;
+			padding-left: 55px;
+			padding-right: 55px;
+
+		}
+		
+		.nav-item 
+		{
+			background-color: #B0C27C;
+			margin-right: 0px;
+			margin-left: 0px;
+			font-size: 20px;
+		}
+		
+		.navbar-default .navbar-nav > .active > a, 
+		.navbar-default .navbar-nav > .active > a:hover, 
+		.navbar-default .navbar-nav > .active > a:focus,
+		.nav-item .active
+		{
+			background-color: #9CB57B;
+		}		
+		
+		.nav-link 
+		{
+			color:#777777;
+		}
+		
+		.nav-link .active 
+		{
+			color:#555555;
+		}
+		
+		.container 
+		{
+		    /*position: relative;
+			top: 120px;*/
+			margin: 0 auto;
+			width: 100%;
+			padding-left: 0px;
+			padding-right: 0px;
+			background-color: #9CB57B;
+			
+		}
+		
+		.container .jumbotron 
+		{
+			margin-top: 0px;
+			margin-bottom: 0px;
+			background-color: #E3CFAC;
+			border-radius: 0px;
+			
+		}
+
+		.jumbotron 
+		{
+			margin-top: 0px;
+			margin-bottom: 0px;
+			padding-top: 10px;
+			padding-bottom: 10px;
+			padding-left: 60px;
+			padding-right: 40px;
+			font-size: 20px;
+			
+		}	
+		
+		.row 
+		{
+			width: 100%;
+			padding-top: 20px;
+			padding-bottom: 20px;
+			padding-left: 10px;
+			padding-right: 10px;
+
+			margin-right: 0px;
+			margin-left: 0px;
+		
+			background-color: #9CB57B;
+		}
+		
+		.popover-content 
+		{
+			font-size: 15px;
+		}
+		
+		.form-control
+		{
+			width: 40%;
+		}
+		
+		a.tooltip-link {
+			background-color: #FFFFFF; 
+			padding-left:8px; padding-right:8px;
+			padding-top: 5px; padding-bottom: 5px;
+			border-radius: 3px;
+			text-decoration: none;
+  			color: black;
+  			font-size: 15px;
+  			cursor:pointer;
+		}
+
+			
+		
