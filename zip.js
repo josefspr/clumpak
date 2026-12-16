@@ -1,5 +1,5 @@
 // JSZip and pako. See licenses.txt
-window.JSZip=(()=>{const setImmediate=(f,...args)=>setTimeout(f,0,...args), cache={},modules=[function(module,exports,load){
+globalThis.JSZip=(()=>{const setImmediate=(f,...args)=>setTimeout(f,0,...args), cache={},modules=[function(module,exports,load){
 "use strict";
 
 /**

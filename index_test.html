@@ -2,12 +2,24 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CLUMPAK · Prepare CLUMPP inputs</title>
+<title>CLUMPAK · STRUCTURE and MCL</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#173249;font:16px/1.55 system-ui}main{width:min(92%,760px);margin:7vh auto}header{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:2px;font-weight:800}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.4px;line-height:1.15;margin:40px 0 12px}p,small{color:#496273}section{background:white;border:1px solid #d8e2e7;border-radius:16px;padding:clamp(16px,4vw,32px);margin:26px 0 14px}input{width:100%;padding:20px 12px;background:#f5fafa;border:1px dashed #7ca9aa;border-radius:8px;margin:10px 0 18px}button,a,input::file-selector-button{border:none;border-radius:7px;background:#066961;color:white;padding:12px 18px;font:bold 15px system-ui;cursor:pointer;text-decoration:none}input::file-selector-button{background:#d6eeeb;color:#164948;margin-right:10px}button:disabled{opacity:.55;cursor:default}table{width:100%;text-align:left;border-collapse:collapse;margin:18px 0 28px;font-size:14px}td,th{padding:9px 3px;border-bottom:1px solid #dee7eb}a{display:inline-block} [hidden],p:empty{display:none}
+
+nav{display:flex;gap:5px;margin:25px 0 0;padding:5px;border-radius:12px;background:#e5ebee}
+nav button{flex:1;background:transparent;color:#435768;padding:12px 5px}
+nav button[aria-pressed=true]{background:white;color:#066961;box-shadow:0 1px 4px #16324622}
+button:enabled:hover,a:hover{filter:brightness(.93)}
+#sample{background:none;color:#066961;text-decoration:underline;padding:0;font-size:inherit}
+.scroll{overflow:auto}#modes table{min-width:500px}#rows td:last-child{max-width:175px}
 </style>
 <main>
 <header><svg width="50" height="34" viewBox="0 0 50 34" aria-hidden="true"><path fill="#0c8279" d="M0 0h50v34H0z"/><path fill="#efae46" d="M0 4h10v6h10v10h10v6h10v-3h10v11H0z"/><path stroke="#f3f6f7" stroke-width="2" d="M10 0v34M20 0v34M30 0v34M40 0v34"/></svg>CLUMPAK</header>
+<nav aria-label="Analysis">
+<button id="first" aria-pressed="true">Prepare CLUMPP inputs</button>
+<button id="second" aria-pressed="false">Run MCL</button>
+</nav>
+<div id="prep">
 <h1>Prepare CLUMPP inputs</h1>
 <p>Choose one STRUCTURE output file or a ZIP of replicate runs. Runs are grouped by K. Processing stays in your browser.</p>
 <section>
@@ -21,6 +33,23 @@
 </div>
 </section>
 <small>LargeKGreedy · Random input order · 2,000 repeats<br>Preparation only. No input validation or CLUMPP execution.</small>
+</div>
+<div id="mcl" hidden>
+<h1>Find clustering modes</h1>
+<p>Choose a completed CLUMPAK server ZIP to analyze each K, or a single <b>ClumppPairMatrix</b> text file. This step requires existing CLUMPP results. Your data stays in the browser.</p>
+<section>
+<label for="matrix"><b>Server ZIP or pairwise similarity matrix</b></label>
+<input type="file" id="matrix">
+<button id="cluster" disabled>Run MCL</button>
+<p role="status" id="status"></p>
+<div id="modes" hidden>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Cutoff</th><th>Mode</th><th>Runs</th><th>Mean similarity</th><th>Run indices</th></tr></thead><tbody id="rows"></tbody></table></div>
+<a id="download" download="clumpak-mcl.zip">Download MCL results ↓</a>
+</div>
+</section>
+<small>MCL 14-137 · Dynamic cutoff · Inflation 2 · Minimum minor fraction 0.1<br>
+Try the <a id="sample" href="two-modes.tsv" download>two-mode example</a> with ten runs.</small>
+</div>
 </main>
 <script src="zip.js"></script>
 <script src="pipeline.js"></script>
@@ -52,4 +81,5 @@ build.onclick=async()=>{
   finally{source.disabled=build.disabled=false}
 };
 </script>
+<script src="mcl-ui.js"></script>
 </html>
