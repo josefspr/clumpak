@@ -17,25 +17,9 @@
     <script>
     
         $(document).ready(function () {
-
-            $.ajax({
-                dataType: "json",
-                url: "/cgi-bin/clumpak/SmokeTestsFlagGetter.cgi",
-                success: function (data) {
-                    if (data) {
-                        EnableSubmission();
-                    }
-                    else {
-                        DisableSubmission();
-                    }
-                },
-                error: function (data) {
-                    DisableSubmission();
-                }
-            });
             
             const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
-	    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+	        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
         }); 
 
         function EnableSubmission() {
