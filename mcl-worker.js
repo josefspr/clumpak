@@ -1,4 +1,5 @@
 'use strict';
+importScripts('figures.js','wasm/distruct.js');
 importScripts('modes.js');
 importScripts('zip.js','pipeline.js','wasm/clumpp.js','wasm/mcxarray.js','wasm/mcx.js','wasm/mcl.js');
 const factories={mcxarray:create_mcxarray,mcx:create_mcx,mcl:create_mcl};
@@ -146,6 +147,8 @@ async function pipeline(file){
   zip.file('summary.tsv',['Group\tCutoff\tMode\tRuns\tMean similarity\tRun indices',...summary.map(r=>r.join('\t'))].join('\n')+'\n');
   zip.file("alignment.tsv",["K\tMode\tReference\tMethod\tColumn order (1-based)",...audit].join("\n")+"\n");
   zip.file("detectedModesSummery.log",report.join("\n")+"\n");
+  const figures=await drawFigures(zip,audit,summary);
   self.postMessage({progress:'Creating results ZIP…'});
-  return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
+  const pdf=zip.file('figures.pdf')?new Blob([await zip.file('figures.pdf').async('uint8array')],{type:'application/pdf'}):null;
+  return {summary,figures,pdf,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }

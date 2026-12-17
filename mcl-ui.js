@@ -4,7 +4,7 @@
   const file=el('matrix'), button=el('cluster'), status=el('status'), link=el('download');
   let worker;
   let combined=true;
-  const action=()=>combined?'Run CLUMPP + MCL':'Run MCL';
+  const action=()=>combined?'Run pipeline':'Run MCL';
   function selectTab(id){
     const prep=id==='first';
     el('prep').hidden=!prep;
@@ -29,7 +29,42 @@
     file.disabled=value;
     for(const tab of document.querySelectorAll('nav button'))tab.disabled=value;
   }
+  const urls=[];
+  function objectURL(blob){
+    const url=URL.createObjectURL(blob);
+    urls.push(url);
+    return url;
+  }
+  function previews(data){
+    for(const {title,svg,error} of data.figures||[]){
+      const fig=document.createElement('figure'),cap=document.createElement('figcaption');
+      cap.textContent=title;
+      fig.append(cap);
+      if(error){
+        const note=document.createElement('p');
+        note.textContent='Plot unavailable. '+error;
+        fig.append(note);
+      }else{
+        const img=new Image(),download=document.createElement('a');
+        img.alt=title;
+        img.src=objectURL(new Blob([svg],{type:'image/svg+xml'}));
+        download.href=img.src;
+        download.download=title.split('|')[0].trim().replaceAll(' ','-')+'.svg';
+        download.textContent='Download SVG ↓';
+        fig.append(img,download);
+      }
+      el('plots').append(fig);
+    }
+    if(data.pdf){
+      el('pdfLink').href=objectURL(data.pdf);
+      el('pdfLink').hidden=false;
+    }
+  }
   function reset(){
+    for(const url of urls.splice(0))URL.revokeObjectURL(url);
+    el('plots').replaceChildren();
+    el('pdfLink').hidden=true;
+    el('pdfLink').removeAttribute('href');
     if(link.href) URL.revokeObjectURL(link.href);
     link.removeAttribute('href');
     el('modes').hidden=true;
@@ -61,9 +96,10 @@
           const row=el('rows').insertRow();
           for(const value of values) row.insertCell().textContent=value;
         }
+        previews(data);
         link.href=URL.createObjectURL(data.blob);
         el('modes').hidden=false;
-        finish('Clustering complete. Run indices start at zero.');
+        finish(data.figures?.some(f=>f.error)?'Analysis complete. Some figures could not be drawn. See details below.':'Analysis complete. Run indices start at zero.');
       };
       worker.postMessage(combined?{structure:file.files[0]}:file.files[0]);
     }catch(e){finish('Open the site through GitHub Pages or a local HTTP server. '+e.message)}

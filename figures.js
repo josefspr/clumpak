@@ -1,0 +1,102 @@
+'use strict';
+// Interpret only the horizontal individual bars and numeric labels emitted
+// by DISTRUCT 1.1 with the shipped settings. Never execute PostScript.
+function drawing(ps,n){
+  const colors={},keys={},bars=[],labels=[],separators=[];
+  const width=468/n;
+  for(const line of ps.split('\n')){
+    let m;
+    if((m=line.match(/^\/c(\d+)\s*\{\s*([.\d]+)\s+([.\d]+)\s+([.\d]+)\s+sc/))){
+      colors[m[1]]=m.slice(2).map(v=>Math.min(1,+v));
+    }else if((m=line.match(/^\/d(\d+) \{c(\d+)\}/)))keys[m[1]]=m[2];
+    else if((m=line.match(/^d(\d+) (\d+) wm (\S+) ru (\S+) ld/))){
+      const [,j,i,start,h]=m;
+      if(+h>0)bars.push([i*width,start*50,width,h*50,colors[keys[j]]]);
+    }else if((m=line.match(/^setsep c0 (\d+) wm /)))separators.push(+m[1]*width);
+    else if((m=line.match(/^c0 (\d+) (\d+) bbm \(([-+\d.]+)\) rotshow/))){
+      labels.push([(+m[1]+(+m[2]-.3)/2)*width+3,m[3]]);
+    }
+  }
+  if(!bars.length||bars.some(b=>!b[4]||!b.slice(0,4).every(Number.isFinite))||!labels.length)
+    throw Error('Unexpected DISTRUCT drawing commands');
+  return {bars,labels,separators};
+}
+const fmt=v=>String(+v.toFixed(6));
+function svgPlot({bars,labels,separators}){
+  const s=['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="200" viewBox="-16 -4 500 100">','<rect x="-16" y="-4" width="500" height="100" fill="white"/>','<rect width="468" height="50" fill="none" stroke="black" stroke-width="3"/>','<g shape-rendering="crispEdges">'];
+  for(const [x,y,w,h,rgb] of bars){
+    s.push(`<rect x="${fmt(x)}" y="${fmt(50-y-h)}" width="${fmt(w)}" height="${fmt(h)}" fill="rgb(${rgb.map(v=>Math.round(v*255))})"/>`);
+  }
+  s.push('</g>');
+  for(const x of separators)s.push(`<path d="M${fmt(x)} 0v50" stroke="black" stroke-width=".3"/>`);
+  for(const [x,id] of labels)s.push(`<text transform="translate(${fmt(x)} 57) rotate(-60)" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="6" font-weight="bold">${id}</text>`);
+  return s.join('\n')+'\n</svg>';
+}
+// ASCII-only vector PDF. All coordinates are in points.
+function pdfPlot(pages){
+  const obj=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+  const refs=[];
+  for(const {plot,title} of pages){
+    const ops=['q 1 0 0 1 36 46 cm','3 w 0 0 468 50 re S'];
+    if(title)ops.push('BT /F 10 Tf 0 63 Td ('+title+') Tj ET');
+    for(const [x,y,w,h,color] of plot.bars)ops.push(color.join(' ')+' rg '+[x,y,w,h].map(fmt).join(' ')+' re f');
+    ops.push('0 g 0.3 w');
+    for(const x of plot.separators)ops.push(fmt(x)+' 0 m '+fmt(x)+' 50 l S');
+    for(const [x,id] of plot.labels){
+      const len=id.length*6*.556;
+      ops.push('BT /F 6 Tf .5 .8660254 -.8660254 .5 '+fmt(x-len*.5)+' '+fmt(-7-len*.8660254)+' Tm ('+id+') Tj ET');
+    }
+    const body=ops.join('\n')+'\nQ\n',i=obj.length;
+    refs.push(i+' 0 R');
+    obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 '+(title?126:104)+'] /Resources << /Font << /F 3 0 R >> >> /Contents '+(i+1)+' 0 R >>',
+      '<< /Length '+body.length+' >>\nstream\n'+body+'endstream');
+  }
+  obj[2]='<< /Type /Pages /Count '+refs.length+' /Kids ['+refs.join(' ')+'] >>';
+  let pdf='%PDF-1.4\n',xref='xref\n0 '+obj.length+'\n0000000000 65535 f \n';
+  for(let i=1;i<obj.length;i++){
+    xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';
+    pdf+=i+' 0 obj\n'+obj[i]+'\nendobj\n';
+  }
+  return pdf+xref+'trailer\n<< /Size '+obj.length+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n';
+}
+async function drawFigures(zip,audit,summary){
+  async function load(path){
+    const r=await fetch(path);
+    if(!r.ok)throw Error('Could not load '+path);
+    return path.endsWith('.wasm')?new Uint8Array(await r.arrayBuffer()):r.text();
+  }
+  const [wasmBinary,template,perm]=await Promise.all(['wasm/distruct.wasm','distruct/drawparams','distruct/ClustersPermutationsAndColorsFile'].map(load));
+  const modes=summary.filter(r=>r[2]!=='Filtered'),pages=[],figures=[];
+  for(const [i,line] of audit.entries()){
+    const [k,name]=line.split('\t'),group='K='+k,dir=zip.folder(group+'/'+name);
+    const title=group+'  '+name+'  |  '+modes[i][3]+' runs  |  Mean similarity '+Number(modes[i][4]).toFixed(3);
+    self.postMessage({progress:'Drawing '+group+' '+name+'…'});
+    try{
+      const get=path=>dir.file(path).async('string');
+      const [pop,ind,labels]=await Promise.all(['CLUMPP.files/ClumppPopFile','CLUMPP.files/ClumppIndFile.output','labelsBelowFigure'].map(get));
+      const n=ind.trim().split('\n').length,m=pop.trim().split('\n').length;
+      if(k>40||n>5000||m>5000)throw Error('Plot exceeds the 40-color palette or 5,000 individual/population limit.');
+      const drawparams=template.replace(/^#define INDIVWIDTH.*$/m,'#define INDIVWIDTH '+Number((468/n).toPrecision(15))+'\t// (d) width of an individual')
+        .replace(/^#define PRINT_LABEL_ATOP.*$/m,'#define PRINT_LABEL_ATOP  0  // (B) print labels above figure');
+      dir.file('drawparams',drawparams);
+      const logs=[];
+      const mod=await create_distruct({noInitialRun:true,wasmBinary,thisProgram:'distruct',print:s=>logs.push(s),printErr:s=>logs.push(s)});
+      for(const [path,data] of Object.entries({pop,ind,labels,perm,drawparams}))mod.FS.writeFile(path,data);
+      const rc=mod.callMain(['-K',k,'-M',String(m),'-N',String(n),'-p','pop','-i','ind','-o','out.ps','-b','labels','-c','perm','-d','drawparams']);
+      if(rc)throw Error(logs.slice(-6).join(' ')||'DISTRUCT failed');
+      const ps=mod.FS.readFile('out.ps',{encoding:'utf8'});
+      dir.file('distructOutput.ps',ps);
+      const plot=drawing(ps,n),svg=svgPlot(plot);
+      dir.file('distructOutput.svg',svg);
+      dir.file('distructOutput.pdf',pdfPlot([{plot}]));
+      pages.push({plot,title});
+      figures.push({title,svg});
+    }catch(e){
+      const error=String(e.message||e);
+      figures.push({title,error});
+      dir.file('figure-error.txt',error);
+    }
+  }
+  if(pages.length)zip.file('figures.pdf',pdfPlot(pages));
+  return figures;
+}

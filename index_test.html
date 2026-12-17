@@ -12,7 +12,8 @@ nav button[aria-pressed=true]{background:white;color:#066961;box-shadow:0 1px 4p
 button:enabled:hover,a:hover{filter:brightness(.93)}
 #sample,#demo{background:none;color:#066961;text-decoration:underline;padding:0;font-size:inherit}
 .scroll{overflow:auto}#modes table{min-width:500px}#rows td:last-child{max-width:175px}
-[hidden]{display:none!important}nav button{min-width:0;overflow-wrap:anywhere}</style>
+[hidden]{display:none!important}nav button{min-width:0;overflow-wrap:anywhere}#plots figure{margin:24px 0;border-top:1px solid #d8e2e7;padding-top:18px}#plots img{display:block;width:100%;margin-top:12px}#plots figcaption{font-weight:600;font-size:14px}#plots a,#pdfLink{background:#d6eeeb;color:#164948;margin:6px 0;font-size:14px}#pdfLink{margin-left:5px}
+</style>
 <main>
 <header><svg width="50" height="34" viewBox="0 0 50 34" aria-hidden="true"><path fill="#0c8279" d="M0 0h50v34H0z"/><path fill="#efae46" d="M0 4h10v6h10v10h10v6h10v-3h10v11H0z"/><path stroke="#f3f6f7" stroke-width="2" d="M10 0v34M20 0v34M30 0v34M40 0v34"/></svg>CLUMPAK</header>
 <nav aria-label="Analysis">
@@ -48,9 +49,10 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 <div id="modes" hidden>
 <div class="scroll"><table><thead><tr><th>Group</th><th>Cutoff</th><th>Mode</th><th>Runs</th><th>Mean similarity</th><th>Run indices</th></tr></thead><tbody id="rows"></tbody></table></div>
 <a id="download" download="clumpak-mcl.zip">Download MCL results ↓</a>
+<a id="pdfLink" download="figures.pdf" hidden>Download figures PDF ↓</a><div id="plots"></div>
 </div>
 </section>
-<small id="defaults">LargeKGreedy · 2,000 repeats · Dynamic MCL cutoff<br>Each mode is aligned separately across K. Figures are not yet included.<br>Try the <a id="demo" href="two-mode-structure.zip" download>two-mode STRUCTURE example</a>.</small>
+<small id="defaults">LargeKGreedy · 2,000 repeats · Dynamic MCL cutoff<br>Each mode is aligned separately across K. DISTRUCT figures are included as PostScript, SVG and PDF.<br>Try the <a id="demo" href="two-mode-structure.zip" download>two-mode STRUCTURE example</a>.</small>
 <small id="extra" hidden>MCL 14-137 · Dynamic cutoff · Inflation 2 · Minimum minor fraction 0.1<br>
 Try the <a id="sample" href="two-modes.tsv" download>two-mode example</a> with ten runs.</small>
 </div>
