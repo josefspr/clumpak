@@ -10,7 +10,7 @@ nav{display:flex;gap:5px;margin:25px 0 0;padding:5px;border-radius:12px;backgrou
 nav button{flex:1;background:transparent;color:#435768;padding:12px 5px}
 nav button[aria-pressed=true]{background:white;color:#066961;box-shadow:0 1px 4px #16324622}
 button:enabled:hover,a:hover{filter:brightness(.93)}
-#sample{background:none;color:#066961;text-decoration:underline;padding:0;font-size:inherit}
+#sample,#demo{background:none;color:#066961;text-decoration:underline;padding:0;font-size:inherit}
 .scroll{overflow:auto}#modes table{min-width:500px}#rows td:last-child{max-width:175px}
 [hidden]{display:none!important}nav button{min-width:0;overflow-wrap:anywhere}</style>
 <main>
@@ -50,7 +50,7 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 <a id="download" download="clumpak-mcl.zip">Download MCL results ↓</a>
 </div>
 </section>
-<small id="defaults">LargeKGreedy · 2,000 repeats · Dynamic MCL cutoff<br>Results include aligned membership tables, pairwise similarities and modes. Figures are not yet included.</small>
+<small id="defaults">LargeKGreedy · 2,000 repeats · Dynamic MCL cutoff<br>Each mode is aligned separately across K. Figures are not yet included.<br>Try the <a id="demo" href="two-mode-structure.zip" download>two-mode STRUCTURE example</a>.</small>
 <small id="extra" hidden>MCL 14-137 · Dynamic cutoff · Inflation 2 · Minimum minor fraction 0.1<br>
 Try the <a id="sample" href="two-modes.tsv" download>two-mode example</a> with ten runs.</small>
 </div>

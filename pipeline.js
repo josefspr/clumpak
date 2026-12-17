@@ -59,7 +59,7 @@ async function prepare(file, keepZip=false) {
     let path = 'input.files/'+name;
     for(let n=2;zip.file(path);n++) path='input.files/'+n+'_'+name;
     zip.file(path,bytes);
-    run.name = path.split('/').pop();
+    run.path = path; run.name = path.split('/').pop();
     if (!groups.has(run.k)) groups.set(run.k,[]);
     groups.get(run.k).push(run);
   }
@@ -78,6 +78,6 @@ CLUMPP clumpp.paramfile -i ClumppIndFile -o ClumppIndFile.output -j ClumppIndFil
     }
     summary.push([k,c,r,k===1?'Bypassed':'Prepared']);
   }
-  if(keepZip) return {zip,summary};
+  if(keepZip) return {zip,summary,groups};
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }

@@ -1,4 +1,5 @@
 'use strict';
+importScripts('modes.js');
 importScripts('zip.js','pipeline.js','wasm/clumpp.js','wasm/mcxarray.js','wasm/mcx.js','wasm/mcl.js');
 const factories={mcxarray:create_mcxarray,mcx:create_mcx,mcl:create_mcl};
 const binaries={};
@@ -124,9 +125,11 @@ async function align(dir,k,c,r){
 
 async function pipeline(file){
   self.postMessage({progress:'Reading STRUCTURE runs…'});
-  const {zip,summary:inputs}=await prepare(file,true);
+  const {zip,summary:inputs,groups}=await prepare(file,true);
+  let previous; const audit=[]; const report=[];
   const summary=[];
   for(const [k,c,r] of inputs){
+    const offset=summary.length;
     const label='K='+k, root=zip.folder(label),dir=root.folder('CLUMPP.files');
     self.postMessage({progress:'Aligning '+r+' runs for '+label+' ('+c+' individuals)…'});
     const matrix=await align(dir,k,c,r);
@@ -138,8 +141,11 @@ async function pipeline(file){
       self.postMessage({progress:'Clustering '+label+'…'});
       summary.push(...await processMatrix(matrix,label,root.folder('MCL.files')));
     }
+    previous=await processModes(root,zip,k,groups.get(k),summary.slice(offset),previous,audit,report);
   }
   zip.file('summary.tsv',['Group\tCutoff\tMode\tRuns\tMean similarity\tRun indices',...summary.map(r=>r.join('\t'))].join('\n')+'\n');
+  zip.file("alignment.tsv",["K\tMode\tReference\tMethod\tColumn order (1-based)",...audit].join("\n")+"\n");
+  zip.file("detectedModesSummery.log",report.join("\n")+"\n");
   self.postMessage({progress:'Creating results ZIP…'});
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }
