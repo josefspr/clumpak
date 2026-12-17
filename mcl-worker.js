@@ -1,5 +1,5 @@
 'use strict';
-importScripts('zip.js','wasm/mcxarray.js','wasm/mcx.js','wasm/mcl.js');
+importScripts('zip.js','pipeline.js','wasm/clumpp.js','wasm/mcxarray.js','wasm/mcx.js','wasm/mcl.js');
 const factories={mcxarray:create_mcxarray,mcx:create_mcx,mcl:create_mcl};
 const binaries={};
 async function run(tool,args,input) {
@@ -86,6 +86,60 @@ async function analyze(file){
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }
 self.onmessage=async e=>{
-  try{self.postMessage(await analyze(e.data))}
+  try{self.postMessage(await (e.data.structure ? pipeline(e.data.structure) : analyze(e.data)))}
   catch(error){self.postMessage({error:error.message||String(error)})}
 };
+
+async function align(dir,k,c,r){
+  const input=await dir.file('ClumppIndFile').async('string');
+  // With one run there are no pairs to align. Mirror the Perl K=1 shortcut.
+  if(k===1 || r===1){
+    dir.file('ClumppIndFile.output',input.split('\n').slice(0,c).join('\n')+'\n');
+    return ('1.000 '.repeat(r)+'\n').repeat(r);
+  }
+  if(!binaries.clumpp){
+    const response=await fetch('wasm/clumpp.wasm');
+    if(!response.ok) throw Error('CLUMPP download failed ('+response.status+')');
+    binaries.clumpp=new Uint8Array(await response.arrayBuffer());
+  }
+  const messages=[];
+  const capture=line=>{if(messages.length>=10)messages.shift();messages.push(line)};
+  const mod=await create_clumpp({noInitialRun:true,thisProgram:'CLUMPP',
+    wasmBinary:binaries.clumpp,print:capture,printErr:capture});
+  const name='ClumppIndFile', param='clumpp.paramfile';
+  mod.FS.writeFile(name,input);
+  mod.FS.writeFile(param,await dir.file(param).async('string'));
+  const rc=mod.callMain([param,'-i',name,'-o',name+'.output','-j',name+'.misc',
+    '-c',String(c),'-m','3','-k',String(k),'-r',String(r)]);
+  if(rc || !mod.FS.analyzePath(name+'.misc').exists)
+    throw Error('CLUMPP failed for K='+k+'. '+messages.join(' '));
+  for(const path of [name+'.output',name+'.misc','arabid.perm_datafile']){
+    if(mod.FS.analyzePath(path).exists) dir.file(path,mod.FS.readFile(path));
+  }
+  const lines=mod.FS.readFile(name+'.misc',{encoding:'utf8'}).split('\n').map(s=>s.trim()).filter(Boolean);
+  const start=lines.findIndex(s=>s.includes("The pairwise G' values for each pair of runs where the cluster"));
+  if(start<0 || lines.length<start+2+r) throw Error('Missing CLUMPP pairwise values for K='+k);
+  return lines.slice(start+2,start+2+r).join('\n')+'\n';
+}
+
+async function pipeline(file){
+  self.postMessage({progress:'Reading STRUCTURE runs…'});
+  const {zip,summary:inputs}=await prepare(file,true);
+  const summary=[];
+  for(const [k,c,r] of inputs){
+    const label='K='+k, root=zip.folder(label),dir=root.folder('CLUMPP.files');
+    self.postMessage({progress:'Aligning '+r+' runs for '+label+' ('+c+' individuals)…'});
+    const matrix=await align(dir,k,c,r);
+    dir.file('ClumppPairMatrix',matrix);
+    if(r===1){
+      summary.push([label,'None','Major','1/1',0,'0']);
+      root.file('MCL.files/MCL.clusters','0\t\t0\n');
+    }else{
+      self.postMessage({progress:'Clustering '+label+'…'});
+      summary.push(...await processMatrix(matrix,label,root.folder('MCL.files')));
+    }
+  }
+  zip.file('summary.tsv',['Group\tCutoff\tMode\tRuns\tMean similarity\tRun indices',...summary.map(r=>r.join('\t'))].join('\n')+'\n');
+  self.postMessage({progress:'Creating results ZIP…'});
+  return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
+}

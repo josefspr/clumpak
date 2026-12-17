@@ -52,7 +52,7 @@ function parameters() {
     .replace(/^[ \t]*REPEATS.*$/m, 'REPEATS 2000\t\t\t\t\t# If GREEDY_OPTION = 2, then REPEATS');
 }
 
-async function prepare(file) {
+async function prepare(file, keepZip=false) {
   const zip = new JSZip(), groups = new Map(), summary = [];
   for await (const {name,bytes} of unpack(file.name,await file.arrayBuffer())) {
     const run = readStructure(bytes);
@@ -78,5 +78,6 @@ CLUMPP clumpp.paramfile -i ClumppIndFile -o ClumppIndFile.output -j ClumppIndFil
     }
     summary.push([k,c,r,k===1?'Bypassed':'Prepared']);
   }
+  if(keepZip) return {zip,summary};
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }

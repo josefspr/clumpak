@@ -1,8 +1,14 @@
-# CLUMPAK browser pipeline v3
+# CLUMPAK browser pipeline v4
 
 Copy the entire extracted directory contents to the GitHub Pages publishing root. Keep wasm/ and source/ in place. For local testing run `python3 -m http.server 8000` here and visit http://localhost:8000/. MCL requires HTTP or HTTPS for workers and WebAssembly. No external CDN is used.
 
-## Run MCL
+## Main pipeline
+
+Choose the original STRUCTURE ZIP and run CLUMPP + MCL. The download includes the extracted input, per-K CLUMPP output, pairwise matrices, MCL files and summary.tsv. Each K uses a fresh CLUMPP instance with the original time-based randomization. Results can vary by run. K=1 uses the first table and a matrix of ones. A single replicate is passed through as one mode with mean 0. No validation, per-mode second CLUMPP pass, cross-K alignment or DISTRUCT rendering is included yet.
+
+CLUMPP 1.1.2 by Mattias Jakobsson and Noah Rosenberg. Only compiled runtime files are included. Confirm redistribution permission before public deployment. For private testing run python3 -m http.server 8000 --bind 127.0.0.1 from this directory.
+
+## MCL only
 
 This independent tab accepts a completed server ZIP with K=<number>/CLUMPP.files/ClumppPairMatrix entries, or one plain square whitespace-separated similarity matrix. It does not run CLUMPP. The preparation ZIP lacks these matrices. For a smoke test choose two-modes.tsv and expect groups of six and four. A single plain file is labelled Matrix since K is unknown.
 

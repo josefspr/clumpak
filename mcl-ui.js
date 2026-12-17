@@ -3,14 +3,32 @@
   const el=id=>document.getElementById(id);
   const file=el('matrix'), button=el('cluster'), status=el('status'), link=el('download');
   let worker;
-  function selectTab(isMcl){
-    el('prep').hidden=isMcl;
-    el('mcl').hidden=!isMcl;
-    el('first').setAttribute('aria-pressed',!isMcl);
-    el('second').setAttribute('aria-pressed',isMcl);
+  let combined=true;
+  const action=()=>combined?'Run CLUMPP + MCL':'Run MCL';
+  function selectTab(id){
+    const prep=id==='first';
+    el('prep').hidden=!prep;
+    el('mcl').hidden=prep;
+    for(const name of ['full','first','second'])el(name).setAttribute('aria-pressed',name===id);
+    if(prep)return;
+    if(combined!==(id==='full')){
+      file.value='';
+      reset();
+    }
+    combined=id==='full';
+    el('intro').hidden=el('defaults').hidden=!combined;
+    el('existing').hidden=el('extra').hidden=combined;
+    document.querySelector('label[for=matrix] b').textContent=combined?'STRUCTURE file or ZIP archive':'Server ZIP or pairwise similarity matrix';
+    button.textContent=action();
+    link.download=combined?'clumpak-results.zip':'clumpak-mcl.zip';
+    link.textContent=combined?'Download results ZIP ↓':'Download MCL results ↓';
   }
-  el('first').onclick=()=>selectTab(false);
-  el('second').onclick=()=>selectTab(true);
+  for(const tab of document.querySelectorAll('nav button'))tab.onclick=()=>selectTab(tab.id);
+  selectTab('full');
+  function busy(value){
+    file.disabled=value;
+    for(const tab of document.querySelectorAll('nav button'))tab.disabled=value;
+  }
   function reset(){
     if(link.href) URL.revokeObjectURL(link.href);
     link.removeAttribute('href');
@@ -22,17 +40,17 @@
   function finish(message){
     worker?.terminate();
     worker=null;
-    file.disabled=false;
-    button.textContent='Run MCL';
+    busy(false);
+    button.textContent=action();
     status.textContent=message;
   }
   file.onchange=reset;
   button.onclick=()=>{
     if(worker){finish('Cancelled.');return}
     reset();
-    file.disabled=true;
+    busy(true);
     button.textContent='Cancel';
-    status.textContent='Loading MCL…';
+    status.textContent='Loading modules…';
     try{
       worker=new Worker('mcl-worker.js');
       worker.onerror=e=>finish(e.message||'Could not load MCL. Serve the site over HTTP or HTTPS.');
@@ -47,7 +65,7 @@
         el('modes').hidden=false;
         finish('Clustering complete. Run indices start at zero.');
       };
-      worker.postMessage(file.files[0]);
+      worker.postMessage(combined?{structure:file.files[0]}:file.files[0]);
     }catch(e){finish('Open the site through GitHub Pages or a local HTTP server. '+e.message)}
   };
 })();
