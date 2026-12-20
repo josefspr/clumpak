@@ -35,7 +35,13 @@ function readStructure(bytes) {
   // StructureOutputFilesAccessor::GetIndividualsTable
   const table = rows.map(line=>{
     const info = line.slice(0,line.lastIndexOf(':')).trim().split(/\s+/);
-    info[1] = info[0];
+    // LABEL=0 leaves (%Miss) directly after the row number.
+    // Insert the numeric label before (%Miss), preserving any population ID.
+    if (info.length===2 || (info.length===3 && /^\([^()]+\)$/.test(info[1]) && !info[2].startsWith('('))) {
+      info.splice(1,0,info[0]);
+    } else {
+      info[1] = info[0];
+    }
     if (info.length===3) info.push('1');
     return info.join(' ')+' : '+afterColon(line).slice(0,k).join(' ')+'\n';
   }).join('');
