@@ -27,6 +27,11 @@ button:hover,input::file-selector-button:hover{filter:brightness(.95)}button:dis
 #status{overflow-wrap:anywhere;font-weight:600}#status:empty{margin:0}#status.bad{color:#a12525}
 [hidden]{display:none!important}.scroll{overflow:auto;margin-top:20px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:8px;text-align:left;border-bottom:1px solid #dce5eb}th{background:#eff5f7}
 figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;height:auto}footer{margin-top:22px;text-align:center}
+#toggleOptions{margin-top:20px}#toggleOptions:before{content:"＋ ";color:#006b67}#toggleOptions[aria-expanded=true]:before{content:"− "}
+#advanced{background:#f6f9fa;border:1px solid #cedbe3;padding:18px;margin-top:12px;border-radius:7px}
+#advanced h3{margin:0 0 16px;font-size:18px}#advanced fieldset{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #dce5eb}
+.methods{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}.methods label{display:flex;align-items:center;gap:7px;cursor:pointer}
+#repeatBox{margin-top:12px}input[type=number]{width:108px;padding:6px 8px;border:1px solid #93aeb3;border-radius:5px;font:inherit;color:inherit}#cost{color:#8b4712}#activeOptions{color:#006b67}
 </style>
 </head>
 <body>
@@ -63,6 +68,44 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <small>One population code or name per individual, in Q matrix row order. Omit this file to plot all individuals as one group.</small>
 <input type="file" id="pop" name="populations_file">
 </div>
+<button type="button" id="toggleOptions" aria-expanded="false" aria-controls="advanced">Advanced Options</button>
+<div id="advanced" hidden>
+<h3>Computational options</h3>
+<fieldset>
+<legend>CLUMPP search method</legend>
+<div class="methods">
+<label><input type="radio" name="method" value="1"> Full search</label>
+<label><input type="radio" name="method" value="2"> Greedy</label>
+<label><input type="radio" name="method" value="3" checked> LargeKGreedy</label>
+</div>
+<small id="cost" hidden></small>
+<div id="repeatBox">
+<label for="repeats">Random input order repeats</label>
+<input id="repeats" type="number" min="500" max="10000" step="100" value="2000" required>
+<small>500 to 10,000 in steps of 100. More repeats take longer.</small>
+</div>
+</fieldset>
+<fieldset>
+<legend>MCL similarity threshold</legend>
+<div class="methods">
+<label><input type="radio" name="cut" value="auto" checked> Dynamic (default)</label>
+<label><input type="radio" name="cut" value="manual"> User defined</label>
+<input id="threshold" aria-label="Similarity threshold" type="number" min="0" max="0.99" step="0.01" value="0.50" required disabled hidden>
+</div>
+<small>Dynamic calculates a cutoff for each K. A fixed cutoff from 0 to 0.99 applies to all K values.</small>
+</fieldset>
+<fieldset>
+<legend>DISTRUCT minimum cluster size</legend>
+<div class="methods">
+<label><input type="radio" name="sizeMode" value="auto" checked> Default (10%)</label>
+<label><input type="radio" name="sizeMode" value="manual"> User defined</label>
+<input id="fraction" aria-label="Minimum fraction of runs" type="number" min="0" max="0.95" step="0.05" value="0.50" required disabled hidden>
+</div>
+<small>Enter a fraction from 0 to 0.95 in steps of 0.05. For each K, the minimum is the number of runs times this fraction, rounded down. The major mode is always retained.</small>
+</fieldset>
+<button type="button" id="defaults">Restore computational defaults</button>
+</div>
+<small id="activeOptions"></small>
 </fieldset>
 <div class="actions"><button type="submit" id="submitFormBtn">Run Main Pipeline</button><button type="reset" id="reset">Reset</button><button type="button" id="cancel" hidden>Cancel</button></div>
 <small>Analysis runs in your browser. Your files stay on this device.</small>
@@ -120,7 +163,41 @@ function clearResults(){
   el('status').textContent='';
   el('status').className='';
 }
+function options(){
+  const fields=form.elements,method=Number(fields.method.value);
+  return {method,repeats:method===1?null:el('repeats').valueAsNumber,
+    threshold:fields.cut.value==='auto'?null:el('threshold').valueAsNumber,
+    fraction:fields.sizeMode.value==='auto'?0.1:el('fraction').valueAsNumber};
+}
+function expand(open){
+  el('advanced').hidden=!open;
+  el('toggleOptions').setAttribute('aria-expanded',String(open));
+}
+function updateOptions(){
+  const o=options();
+  el('repeatBox').hidden=el('repeats').disabled=o.method===1;
+  el('threshold').hidden=el('threshold').disabled=form.elements.cut.value==='auto';
+  el('fraction').hidden=el('fraction').disabled=form.elements.sizeMode.value==='auto';
+  el('cost').hidden=o.method===3;
+  el('cost').textContent=o.method===1?'Full search can take extremely long even for moderate K and run counts. Use it only for small datasets.':'Greedy tests all column permutations at each step and can be very slow at large K.';
+  const active=o.method!==3||o.repeats!==2000||o.threshold!==null||o.fraction!==0.1;
+  const parts=[['','Full search','Greedy','LargeKGreedy'][o.method]];
+  if(o.method!==1)parts.push(o.repeats+' repeats');
+  parts.push(o.threshold===null?'Dynamic cutoff':'Cutoff '+o.threshold,'Minimum '+Math.round(o.fraction*100)+'%');
+  el('activeOptions').textContent=!active?'':parts.join(' · ').includes('NaN')?'Complete the numeric settings.':parts.join(' · ');
+}
+el('toggleOptions').onclick=()=>expand(el('advanced').hidden);
+el('defaults').onclick=()=>{
+  for(const field of el('advanced').querySelectorAll('input')){
+    if(field.type==='radio')field.checked=field.defaultChecked;
+    else field.value=field.defaultValue;
+  }
+  sync();
+};
+el('advanced').oninput=()=>{updateOptions();clearResults()};
+form.addEventListener('invalid',e=>{if(el('advanced').contains(e.target))expand(true)},true);
 function sync(){
+  updateOptions();
   const q=form.elements.inputtype.value==='admixture';
   el('labelsBox').hidden=el('labels').disabled=q;
   el('popBox').hidden=el('pop').disabled=!q;
@@ -138,20 +215,20 @@ function finish(message,error=false){
   el('status').className=error?'bad':'';
 }
 form.onchange=sync;
-form.onreset=()=>queueMicrotask(sync);
+form.onreset=()=>queueMicrotask(()=>{expand(false);sync()});
 el('cancel').onclick=()=>finish('Analysis cancelled.');
 form.onsubmit=e=>{
   e.preventDefault();
   if(worker)return;
   const format=form.elements.inputtype.value;
-  const request={format,structure:el('data').files[0]};
+  const request={format,options:options(),structure:el('data').files[0]};
   if(format==='structure')request.labels=el('labels').files[0];
   else request.popFile=el('pop').files[0];
   clearResults();
   busy(true);
   el('status').textContent='Starting analysis…';
   try{
-    worker=new Worker('mcl-worker-v9.js');
+    worker=new Worker('mcl-worker-v10.js');
     worker.onerror=e=>finish(e.message||'Could not load the pipeline. Check the site files and open the page over HTTPS.',true);
     worker.onmessage=({data})=>{
       if(data.error)return finish(data.error,true);
