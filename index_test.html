@@ -48,7 +48,7 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 <small>LargeKGreedy · Random input order · 2,000 repeats<br>Preparation only. No input validation or CLUMPP execution.</small>
 </div>
 <div id="mcl">
-<div id="intro"><h1>Align runs and find modes</h1><p>Choose one run or a ZIP of runs. CLUMPP aligns the runs for each K, then MCL groups similar runs into modes. All processing stays in your browser.</p></div>
+<div id="intro"><h1>Align runs and find modes · Test 8.2</h1><p>Choose one run or a ZIP of runs. CLUMPP aligns the runs for each K, then MCL groups similar runs into modes. All processing stays in your browser.</p></div>
 <div id="existing" hidden>
 <h1>Find clustering modes</h1>
 <p>Choose a completed CLUMPAK server ZIP to analyze each K, or a single <b>ClumppPairMatrix</b> text file. This step requires existing CLUMPP results. Your data stays in the browser.</p></div>
@@ -86,7 +86,7 @@ Try the <a id="sample" href="two-modes.tsv" download>two-mode example</a> with t
 </div>
 </main>
 <script src="zip.js"></script>
-<script src="pipeline.js"></script>
+<script src="test82-pipeline.js"></script>
 <script>
 const get=id=>document.getElementById(id);
 const source=get('source'), build=get('build'), save=get('save');
@@ -133,5 +133,5 @@ build.onclick=async()=>{
   finally{lockFormat('source',false);source.disabled=build.disabled=false}
 };
 </script>
-<script src="mcl-ui.js"></script>
+<script src="test82-mcl-ui.js"></script>
 </html>
