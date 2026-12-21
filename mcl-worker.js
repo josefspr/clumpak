@@ -88,7 +88,7 @@ async function analyze(file){
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }
 self.onmessage=async e=>{
-  try{self.postMessage(await (e.data.structure ? pipeline(e.data.structure) : analyze(e.data)))}
+  try{self.postMessage(await (e.data.structure ? pipeline(e.data.structure,e.data.labels) : analyze(e.data)))}
   catch(error){self.postMessage({error:error.message||String(error)})}
 };
 
@@ -124,9 +124,17 @@ async function align(dir,k,c,r){
   return lines.slice(start+2,start+2+r).join('\n')+'\n';
 }
 
-async function pipeline(file){
+async function pipeline(file,labelFile){
+  const custom=labelFile?parseLabels(await labelFile.text()):null;
   self.postMessage({progress:'Reading STRUCTURE runs…'});
   const {zip,summary:inputs,groups}=await prepare(file,true);
+  if(custom){
+    for(const [k,runs] of groups){
+      const ids=new Set(runs[0].table.trim().split('\n').map(row=>row.split(/\s+/)[3]));
+      orderedLabels(ids,custom,k);
+    }
+    zip.file('population-labels.txt',custom.map(([id,name])=>id+' '+name+'\n').join(''));
+  }
   let previous; const audit=[]; const report=[];
   const summary=[];
   for(const [k,c,r] of inputs){
@@ -142,7 +150,7 @@ async function pipeline(file){
       self.postMessage({progress:'Clustering '+label+'…'});
       summary.push(...await processMatrix(matrix,label,root.folder('MCL.files')));
     }
-    previous=await processModes(root,zip,k,groups.get(k),summary.slice(offset),previous,audit,report);
+    previous=await processModes(root,zip,k,groups.get(k),summary.slice(offset),previous,audit,report,custom);
   }
   zip.file('summary.tsv',['Group\tCutoff\tMode\tRuns\tMean similarity\tRun indices',...summary.map(r=>r.join('\t'))].join('\n')+'\n');
   zip.file("alignment.tsv",["K\tMode\tReference\tMethod\tColumn order (1-based)",...audit].join("\n")+"\n");

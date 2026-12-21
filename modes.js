@@ -59,7 +59,7 @@ function columnOrder(rows,k,labels,ref){
   return result;
 }
 
-async function processModes(root,zip,k,runs,modes,previous,audit,report){
+async function processModes(root,zip,k,runs,modes,previous,audit,report,custom){
   let major,minor=0;
   report.push('K='+k);
   for(const [, ,kind,fraction,mean,ids] of modes){
@@ -73,9 +73,11 @@ async function processModes(root,zip,k,runs,modes,previous,audit,report){
     dir.file('ClumppIndFile',selected.map(run=>run.table).join(''));
     const texts=await Promise.all(selected.map(run=>zip.file(run.path).async('string')));
     const pop=populationTable(texts[0],selected[0]);
-    const labels=pop.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(':')[0].trim());
+    const populations=pop.trim().split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(':')[0].trim());
     dir.file('ClumppPopFile',pop);
-    folder.file('labelsBelowFigure',labels.map(id=>id+' '+id+'\n').join(''));
+    const entries=orderedLabels(new Set(populations),custom,k);
+    const labels=entries.map(([id])=>id);
+    folder.file('labelsBelowFigure',entries.map(([id,name])=>id+' '+name+'\n').join(''));
     const ln=texts.map(s=>s.match(/Estimated Ln Prob of Data\s*=\s*([-+.\deE]+)/)?.[1]);
     const avg=ln.every(Boolean)?(ln.reduce((sum,x)=>sum+Number(x),0)/ln.length).toFixed(3):'NA';
     report.push(fraction+'\t\t\t\tLnProb mean: '+avg+'\t\t\t\tMean similarity score: '+Number(mean).toFixed(3));
@@ -94,4 +96,28 @@ async function processModes(root,zip,k,runs,modes,previous,audit,report){
     audit.push([k,name,ref?'K='+ref.k+' major':'First population',ref?(k>8?'Greedy':'Exhaustive'):'Descending mean',order.map(j=>j+1).join(' ')].join('\t'));
   }
   return major;
+}
+
+function parseLabels(text){
+  const entries=new Map();
+  for(const [i,line] of text.replace(/^\uFEFF/,'').split(/\r\n?|\n/).entries()){
+    if(!line.trim())continue;
+    const m=line.trim().match(/^(-?\d+)[ \t]+(.+)$/);
+    if(!m)throw Error('Labels line '+(i+1)+' needs a population ID and name, for example 1 North Coast.');
+    const id=String(Number(m[1])),name=m[2].trim().replace(/\t+/g,' ');
+    if(entries.has(id))throw Error('Duplicate population ID '+id+' on labels line '+(i+1)+'.');
+    if(/[^\x20-\x7e\xa0-\xff]/.test(name))throw Error('Labels line '+(i+1)+' contains characters outside Latin-1. Use UTF-8 text with Latin-1 names.');
+    entries.set(id,name);
+  }
+  if(!entries.size)throw Error('The population labels file is empty.');
+  return [...entries];
+}
+
+function orderedLabels(ids,custom,k){
+  if(!custom)return [...ids].map(id=>[id,id]);
+  const names=new Map(custom);
+  const missing=[...ids].filter(id=>!names.has(String(Number(id))));
+  if(missing.length)throw Error('K='+k+' needs labels for population IDs '+missing.join(', ')+'.');
+  const actual=new Map([...ids].map(id=>[String(Number(id)),id]));
+  return custom.filter(([id])=>actual.has(id)).map(([id,name])=>[actual.get(id),name]);
 }

@@ -2,6 +2,7 @@
 (()=>{
   const el=id=>document.getElementById(id);
   const file=el('matrix'), button=el('cluster'), status=el('status'), link=el('download');
+  const labelFile=el('labelFile');
   let worker;
   let combined=true;
   const action=()=>combined?'Run pipeline':'Run MCL';
@@ -16,6 +17,7 @@
       reset();
     }
     combined=id==='full';
+    el('labelOption').hidden=!combined;
     el('intro').hidden=el('defaults').hidden=!combined;
     el('existing').hidden=el('extra').hidden=combined;
     document.querySelector('label[for=matrix] b').textContent=combined?'STRUCTURE file or ZIP archive':'Server ZIP or pairwise similarity matrix';
@@ -26,7 +28,7 @@
   for(const tab of document.querySelectorAll('nav button'))tab.onclick=()=>selectTab(tab.id);
   selectTab('full');
   function busy(value){
-    file.disabled=value;
+    file.disabled=labelFile.disabled=el('clearLabels').disabled=value;
     for(const tab of document.querySelectorAll('nav button'))tab.disabled=value;
   }
   const urls=[];
@@ -80,6 +82,8 @@
     status.textContent=message;
   }
   file.onchange=reset;
+  labelFile.onchange=()=>{reset();el('clearLabels').hidden=!labelFile.files.length};
+  el('clearLabels').onclick=()=>{labelFile.value='';labelFile.onchange()};
   button.onclick=()=>{
     if(worker){finish('Cancelled.');return}
     reset();
@@ -101,7 +105,7 @@
         el('modes').hidden=false;
         finish(data.figures?.some(f=>f.error)?'Analysis complete. Some figures could not be drawn. See details below.':'Analysis complete. Run indices start at zero.');
       };
-      worker.postMessage(combined?{structure:file.files[0]}:file.files[0]);
+      worker.postMessage(combined?{structure:file.files[0],labels:labelFile.files[0]}:file.files[0]);
     }catch(e){finish('Open the site through GitHub Pages or a local HTTP server. '+e.message)}
   };
 })();

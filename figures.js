@@ -22,33 +22,50 @@ function drawing(ps,n){
   return {bars,labels,separators};
 }
 const fmt=v=>String(+v.toFixed(6));
+// Keep user text out of the native parser. Encode each output format separately.
+const literal=s=>s.replace(/[()\\\x80-\xff]/g,c=>'\\'+(c.charCodeAt(0)>127?c.charCodeAt(0).toString(8):c));
+const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const widths=[278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 761, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556];
+const textWidth=s=>[...s].reduce((w,c)=>w+widths[c.charCodeAt(0)-32],0)*.006;
+function margins(labels){
+  let left=0,down=0;
+  for(const [x,id] of labels){
+    const w=textWidth(id);
+    left=Math.max(left,Math.ceil(w*.5-x-8));
+    down=Math.max(down,Math.ceil(w*.8661-32));
+  }
+  return [left,down];
+}
 function svgPlot({bars,labels,separators}){
-  const s=['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="200" viewBox="-16 -4 500 100">','<rect x="-16" y="-4" width="500" height="100" fill="white"/>','<rect width="468" height="50" fill="none" stroke="black" stroke-width="3"/>','<g shape-rendering="crispEdges">'];
+  const [left,down]=margins(labels),x=-16-left,w=500+left,h=100+down;
+  const s=['<svg xmlns="http://www.w3.org/2000/svg" width="'+2*w+'" height="'+2*h+'" viewBox="'+x+' -4 '+w+' '+h+'">','<rect x="'+x+'" y="-4" width="'+w+'" height="'+h+'" fill="white"/>','<rect width="468" height="50" fill="none" stroke="black" stroke-width="3"/>','<g shape-rendering="crispEdges">'];
   for(const [x,y,w,h,rgb] of bars){
     s.push(`<rect x="${fmt(x)}" y="${fmt(50-y-h)}" width="${fmt(w)}" height="${fmt(h)}" fill="rgb(${rgb.map(v=>Math.round(v*255))})"/>`);
   }
   s.push('</g>');
   for(const x of separators)s.push(`<path d="M${fmt(x)} 0v50" stroke="black" stroke-width=".3"/>`);
-  for(const [x,id] of labels)s.push(`<text transform="translate(${fmt(x)} 57) rotate(-60)" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="6" font-weight="bold">${id}</text>`);
+  for(const [x,id] of labels)s.push(`<text transform="translate(${fmt(x)} 57) rotate(-60)" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="6" font-weight="bold">${xml(id)}</text>`);
   return s.join('\n')+'\n</svg>';
 }
 // ASCII-only vector PDF. All coordinates are in points.
 function pdfPlot(pages){
   const obj=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+  if(pages.some(p=>p.plot.labels.some(([,s])=>/[^\d.+-]/.test(s))))obj[3]=obj[3].replace(' >>',' /Encoding /WinAnsiEncoding >>');
   const refs=[];
   for(const {plot,title} of pages){
-    const ops=['q 1 0 0 1 36 46 cm','3 w 0 0 468 50 re S'];
+    const [left,down]=margins(plot.labels);
+    const ops=['q 1 0 0 1 '+(36+left)+' '+(46+down)+' cm','3 w 0 0 468 50 re S'];
     if(title)ops.push('BT /F 10 Tf 0 63 Td ('+title+') Tj ET');
     for(const [x,y,w,h,color] of plot.bars)ops.push(color.join(' ')+' rg '+[x,y,w,h].map(fmt).join(' ')+' re f');
     ops.push('0 g 0.3 w');
     for(const x of plot.separators)ops.push(fmt(x)+' 0 m '+fmt(x)+' 50 l S');
     for(const [x,id] of plot.labels){
-      const len=id.length*6*.556;
-      ops.push('BT /F 6 Tf .5 .8660254 -.8660254 .5 '+fmt(x-len*.5)+' '+fmt(-7-len*.8660254)+' Tm ('+id+') Tj ET');
+      const len=textWidth(id);
+      ops.push('BT /F 6 Tf .5 .8660254 -.8660254 .5 '+fmt(x-len*.5)+' '+fmt(-7-len*.8660254)+' Tm ('+literal(id)+') Tj ET');
     }
     const body=ops.join('\n')+'\nQ\n',i=obj.length;
     refs.push(i+' 0 R');
-    obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 '+(title?126:104)+'] /Resources << /Font << /F 3 0 R >> >> /Contents '+(i+1)+' 0 R >>',
+    obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+(540+left)+' '+(down+(title?126:104))+'] /Resources << /Font << /F 3 0 R >> >> /Contents '+(i+1)+' 0 R >>',
       '<< /Length '+body.length+' >>\nstream\n'+body+'endstream');
   }
   obj[2]='<< /Type /Pages /Count '+refs.length+' /Kids ['+refs.join(' ')+'] >>';
@@ -81,12 +98,23 @@ async function drawFigures(zip,audit,summary){
       dir.file('drawparams',drawparams);
       const logs=[];
       const mod=await create_distruct({noInitialRun:true,wasmBinary,thisProgram:'distruct',print:s=>logs.push(s),printErr:s=>logs.push(s)});
-      for(const [path,data] of Object.entries({pop,ind,labels,perm,drawparams}))mod.FS.writeFile(path,data);
+      const names=new Map(labels.trim().split('\n').map(line=>{
+        const i=line.indexOf(' ');
+        return [line.slice(0,i),line.slice(i+1)];
+      }));
+      const numeric=[...names.keys()].map(id=>id+' '+id+'\n').join('');
+      for(const [path,data] of Object.entries({pop,ind,labels:numeric,perm,drawparams}))mod.FS.writeFile(path,data);
       const rc=mod.callMain(['-K',k,'-M',String(m),'-N',String(n),'-p','pop','-i','ind','-o','out.ps','-b','labels','-c','perm','-d','drawparams']);
       if(rc)throw Error(logs.slice(-6).join(' ')||'DISTRUCT failed');
-      const ps=mod.FS.readFile('out.ps',{encoding:'utf8'});
+      let ps=mod.FS.readFile('out.ps',{encoding:'utf8'});
+      const plot=drawing(ps,n);
+      plot.labels=plot.labels.map(([x,id])=>[x,names.get(id)??id]);
+      ps=ps.replace(/^(c0 \d+ \d+ bbm \()([-+\d.]+)(\) rotshow)/gm,
+        (_,start,id,end)=>start+literal(names.get(id)??id)+end);
+      if([...names.values()].some(s=>/[^\d.+-]/.test(s)))
+        ps=ps.replace('/Helvetica-Bold findfont fh scalefont setfont','/Helvetica-Bold findfont dup length dict begin {1 index /FID ne {def} {pop pop} ifelse} forall /Encoding ISOLatin1Encoding def currentdict end /LatinBold exch definefont fh scalefont setfont');
       dir.file('distructOutput.ps',ps);
-      const plot=drawing(ps,n),svg=svgPlot(plot);
+      const svg=svgPlot(plot);
       dir.file('distructOutput.svg',svg);
       dir.file('distructOutput.pdf',pdfPlot([{plot}]));
       pages.push({plot,title});

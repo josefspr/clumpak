@@ -13,7 +13,7 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 #sample,#demo{background:none;color:#066961;text-decoration:underline;padding:0;font-size:inherit}
 .scroll{overflow:auto}#modes table{min-width:500px}#rows td:last-child{max-width:175px}
 [hidden]{display:none!important}nav button{min-width:0;overflow-wrap:anywhere}#plots figure{margin:24px 0;border-top:1px solid #d8e2e7;padding-top:18px}#plots img{display:block;width:100%;margin-top:12px}#plots figcaption{font-weight:600;font-size:14px}#plots a,#pdfLink{background:#d6eeeb;color:#164948;margin:6px 0;font-size:14px}#pdfLink{margin-left:5px}
-</style>
+#labelOption{margin:4px 0 24px}#labelFile{margin-bottom:5px}#labelHelp a,#clearLabels{background:none;color:#066961;text-decoration:underline;font-size:14px;padding:4px 8px 4px 0}#status{overflow-wrap:anywhere}</style>
 <main>
 <header><svg width="50" height="34" viewBox="0 0 50 34" aria-hidden="true"><path fill="#0c8279" d="M0 0h50v34H0z"/><path fill="#efae46" d="M0 4h10v6h10v10h10v6h10v-3h10v11H0z"/><path stroke="#f3f6f7" stroke-width="2" d="M10 0v34M20 0v34M30 0v34M40 0v34"/></svg>CLUMPAK</header>
 <nav aria-label="Analysis">
@@ -44,6 +44,12 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 <section>
 <label for="matrix"><b>Server ZIP or pairwise similarity matrix</b></label>
 <input type="file" id="matrix">
+<div id="labelOption">
+<label for="labelFile"><b>DISTRUCT population labels</b> (optional)</label>
+<br><small>One population ID and name per line, separated by a space or tab. File order sets the plot order. Omit for numeric labels.</small>
+<input type="file" id="labelFile" aria-describedby="labelHelp">
+<div id="labelHelp"><a href="labels-example.txt" download>Example for the two-mode dataset</a> <button type="button" id="clearLabels" hidden>Remove labels</button></div>
+</div>
 <button id="cluster" disabled>Run MCL</button>
 <p role="status" id="status"></p>
 <div id="modes" hidden>
