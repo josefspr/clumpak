@@ -88,7 +88,7 @@ async function analyze(file){
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
 }
 self.onmessage=async e=>{
-  try{self.postMessage(await (e.data.structure ? pipeline(e.data.structure,e.data.labels) : analyze(e.data)))}
+  try{self.postMessage(await (e.data.structure ? pipeline(e.data.structure,e.data.labels,e.data.format,e.data.popFile) : analyze(e.data)))}
   catch(error){self.postMessage({error:error.message||String(error)})}
 };
 
@@ -124,10 +124,11 @@ async function align(dir,k,c,r){
   return lines.slice(start+2,start+2+r).join('\n')+'\n';
 }
 
-async function pipeline(file,labelFile){
-  const custom=labelFile?parseLabels(await labelFile.text()):null;
-  self.postMessage({progress:'Reading STRUCTURE runs…'});
-  const {zip,summary:inputs,groups}=await prepare(file,true);
+async function pipeline(file,labelFile,format,popFile){
+
+  self.postMessage({progress:format==='admixture'?'Reading Q matrices…':'Reading STRUCTURE runs…'});
+  const {zip,summary:inputs,groups,names}=await prepare(file,true,format,popFile);
+  const custom=names?parseLabels(names):format!=='admixture' && labelFile?parseLabels(await labelFile.text()):null;
   if(custom){
     for(const [k,runs] of groups){
       const ids=new Set(runs[0].table.trim().split('\n').map(row=>row.split(/\s+/)[3]));

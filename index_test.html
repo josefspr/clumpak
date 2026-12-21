@@ -13,7 +13,7 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 #sample,#demo{background:none;color:#066961;text-decoration:underline;padding:0;font-size:inherit}
 .scroll{overflow:auto}#modes table{min-width:500px}#rows td:last-child{max-width:175px}
 [hidden]{display:none!important}nav button{min-width:0;overflow-wrap:anywhere}#plots figure{margin:24px 0;border-top:1px solid #d8e2e7;padding-top:18px}#plots img{display:block;width:100%;margin-top:12px}#plots figcaption{font-weight:600;font-size:14px}#plots a,#pdfLink{background:#d6eeeb;color:#164948;margin:6px 0;font-size:14px}#pdfLink{margin-left:5px}
-#labelOption{margin:4px 0 24px}#labelFile{margin-bottom:5px}#labelHelp a,#clearLabels{background:none;color:#066961;text-decoration:underline;font-size:14px;padding:4px 8px 4px 0}#status{overflow-wrap:anywhere}</style>
+#labelOption{margin:4px 0 24px}#labelFile{margin-bottom:5px}#labelHelp a,#clearLabels{background:none;color:#066961;text-decoration:underline;font-size:14px;padding:4px 8px 4px 0}#status{overflow-wrap:anywhere}select{display:block;margin:6px 0 18px;width:100%;padding:12px;background:white;color:inherit;border:1px solid #93aeb3;border-radius:8px;font:inherit}.qhelp{margin-bottom:18px}.qhelp a,[id$="PopBox"] a{background:none;color:#066961;text-decoration:underline;padding:0}</style>
 <main>
 <header><svg width="50" height="34" viewBox="0 0 50 34" aria-hidden="true"><path fill="#0c8279" d="M0 0h50v34H0z"/><path fill="#efae46" d="M0 4h10v6h10v10h10v6h10v-3h10v11H0z"/><path stroke="#f3f6f7" stroke-width="2" d="M10 0v34M20 0v34M30 0v34M40 0v34"/></svg>CLUMPAK</header>
 <nav aria-label="Analysis">
@@ -23,10 +23,21 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 </nav>
 <div id="prep" hidden>
 <h1>Prepare CLUMPP inputs</h1>
-<p>Choose one STRUCTURE output file or a ZIP of replicate runs. Runs are grouped by K. Processing stays in your browser.</p>
+<p>Choose one output file or a ZIP of replicate runs. Runs are grouped by K. Processing stays in your browser.</p>
 <section>
+<div id="sourceOptions">
+<label for="sourceFormat"><b>Input format</b></label>
+<select id="sourceFormat"><option value="structure">STRUCTURE</option><option value="admixture">ADMIXTURE / simple Q matrices</option></select>
+<div id="sourceHelp" class="qhelp" hidden><small>One individual per row, one column per cluster. Use spaces or tabs, without headers or IDs. Keep the same individual order across runs. <a href="Admixture_toy_data.zip" download>Download ADMIXTURE example</a></small></div>
+</div>
 <label for="source"><b>STRUCTURE file or ZIP archive</b></label>
 <input type="file" id="source">
+<div id="sourcePopBox" hidden>
+<label for="sourcePop"><b>Populations file</b> (optional)</label><br>
+<small>One population code or name per individual, in matrix row order. Without this file, all individuals form one group. <a href="toy_data_populations_file.txt" download>Download populations example</a></small>
+<input type="file" id="sourcePop">
+<button type="button" id="sourceRemove" hidden>Remove populations</button>
+</div>
 <button id="build" disabled>Prepare files</button>
 <p role="status" id="message"></p>
 <div hidden id="results">
@@ -37,13 +48,24 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 <small>LargeKGreedy · Random input order · 2,000 repeats<br>Preparation only. No input validation or CLUMPP execution.</small>
 </div>
 <div id="mcl">
-<div id="intro"><h1>Align runs and find modes</h1><p>Choose a ZIP of STRUCTURE runs. CLUMPP aligns the runs for each K, then MCL groups similar runs into modes. All processing stays in your browser.</p></div>
+<div id="intro"><h1>Align runs and find modes</h1><p>Choose one run or a ZIP of runs. CLUMPP aligns the runs for each K, then MCL groups similar runs into modes. All processing stays in your browser.</p></div>
 <div id="existing" hidden>
 <h1>Find clustering modes</h1>
 <p>Choose a completed CLUMPAK server ZIP to analyze each K, or a single <b>ClumppPairMatrix</b> text file. This step requires existing CLUMPP results. Your data stays in the browser.</p></div>
 <section>
+<div id="matrixOptions">
+<label for="matrixFormat"><b>Input format</b></label>
+<select id="matrixFormat"><option value="structure">STRUCTURE</option><option value="admixture">ADMIXTURE / simple Q matrices</option></select>
+<div id="matrixHelp" class="qhelp" hidden><small>One individual per row, one column per cluster. Use spaces or tabs, without headers or IDs. Keep the same individual order across runs. <a href="Admixture_toy_data.zip" download>Download ADMIXTURE example</a></small></div>
+</div>
 <label for="matrix"><b>Server ZIP or pairwise similarity matrix</b></label>
 <input type="file" id="matrix">
+<div id="matrixPopBox" hidden>
+<label for="matrixPop"><b>Populations file</b> (optional)</label><br>
+<small>One population code or name per individual, in matrix row order. Without this file, all individuals form one group. <a href="toy_data_populations_file.txt" download>Download populations example</a></small>
+<input type="file" id="matrixPop">
+<button type="button" id="matrixRemove" hidden>Remove populations</button>
+</div>
 <div id="labelOption">
 <label for="labelFile"><b>DISTRUCT population labels</b> (optional)</label>
 <br><small>One population ID and name per line, separated by a space or tab. File order sets the plot order. Omit for numeric labels.</small>
@@ -58,7 +80,7 @@ button:enabled:hover,a:hover{filter:brightness(.93)}
 <a id="pdfLink" download="figures.pdf" hidden>Download figures PDF ↓</a><div id="plots"></div>
 </div>
 </section>
-<small id="defaults">LargeKGreedy · 2,000 repeats · Dynamic MCL cutoff<br>Each mode is aligned separately across K. DISTRUCT figures are included as PostScript, SVG and PDF.<br>Try the <a id="demo" href="two-mode-structure.zip" download>two-mode STRUCTURE example</a>.</small>
+<small id="defaults">LargeKGreedy · 2,000 repeats · Dynamic MCL cutoff<br>Each mode is aligned separately across K. DISTRUCT figures are included as PostScript, SVG and PDF.<br>Server example (K=2–6) · <a href="Structure_toy_data.zip" download>STRUCTURE ZIP (8.1 MB)</a> · <a href="toy_data_labels.txt" download>Population labels</a><br>Try the <a id="demo" href="two-mode-structure.zip" download>two-mode STRUCTURE example</a>.</small>
 <small id="extra" hidden>MCL 14-137 · Dynamic cutoff · Inflation 2 · Minimum minor fraction 0.1<br>
 Try the <a id="sample" href="two-modes.tsv" download>two-mode example</a> with ten runs.</small>
 </div>
@@ -75,13 +97,31 @@ function clearResult(){
   get('message').textContent='';
   document.querySelector('tbody').replaceChildren();
 }
+function bindFormat(id,reset){
+  const format=get(id+'Format'),pop=get(id+'Pop'),remove=get(id+'Remove');
+  format.onchange=()=>{
+    const q=format.value==='admixture';
+    get(id+'Help').hidden=get(id+'PopBox').hidden=!q;
+    if(id==='matrix')get('labelOption').hidden=q;
+    document.querySelector('label[for="'+id+'"] b').textContent=q?'Q matrix or ZIP archive':'STRUCTURE file or ZIP archive';
+    get(id).value='';
+    reset();
+  };
+  pop.onchange=()=>{remove.hidden=!pop.files.length;reset()};
+  remove.onclick=()=>{pop.value='';pop.onchange()};
+}
+function lockFormat(id,value){
+  for(const suffix of ['Format','Pop','Remove'])get(id+suffix).disabled=value;
+}
 source.onchange=()=>{clearResult();build.disabled=!source.files.length};
+bindFormat('source',source.onchange);
 build.onclick=async()=>{
   clearResult();
+  lockFormat('source',true);
   source.disabled=build.disabled=true;
   get('message').textContent='Preparing files…';
   try{
-    const {blob,summary}=await prepare(source.files[0]);
+    const {blob,summary}=await prepare(source.files[0],false,get('sourceFormat').value,get('sourcePop').files[0]);
     for(const values of summary){
       const row=document.querySelector('tbody').insertRow();
       for(const v of values) row.insertCell().textContent=v;
@@ -90,7 +130,7 @@ build.onclick=async()=>{
     get('message').textContent=summary.some(row=>row[0]===1)?'K = 1 skips CLUMPP. Only the data and run index are included for this group.':'';
     get('results').hidden=false;
   }catch(e){get('message').textContent='Could not prepare this file. '+e.message}
-  finally{source.disabled=build.disabled=false}
+  finally{lockFormat('source',false);source.disabled=build.disabled=false}
 };
 </script>
 <script src="mcl-ui.js"></script>

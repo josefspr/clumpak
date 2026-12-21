@@ -17,10 +17,13 @@
       reset();
     }
     combined=id==='full';
-    el('labelOption').hidden=!combined;
+    const q=el('matrixFormat').value==='admixture';
+    el('matrixOptions').hidden=!combined;
+    el('matrixPopBox').hidden=!combined||!q;
+    el('labelOption').hidden=!combined||q;
     el('intro').hidden=el('defaults').hidden=!combined;
     el('existing').hidden=el('extra').hidden=combined;
-    document.querySelector('label[for=matrix] b').textContent=combined?'STRUCTURE file or ZIP archive':'Server ZIP or pairwise similarity matrix';
+    document.querySelector('label[for=matrix] b').textContent=combined?(q?'Q matrix or ZIP archive':'STRUCTURE file or ZIP archive'):'Server ZIP or pairwise similarity matrix';
     button.textContent=action();
     link.download=combined?'clumpak-results.zip':'clumpak-mcl.zip';
     link.textContent=combined?'Download results ZIP ↓':'Download MCL results ↓';
@@ -28,6 +31,7 @@
   for(const tab of document.querySelectorAll('nav button'))tab.onclick=()=>selectTab(tab.id);
   selectTab('full');
   function busy(value){
+    lockFormat('matrix',value);
     file.disabled=labelFile.disabled=el('clearLabels').disabled=value;
     for(const tab of document.querySelectorAll('nav button'))tab.disabled=value;
   }
@@ -82,6 +86,7 @@
     status.textContent=message;
   }
   file.onchange=reset;
+  bindFormat('matrix',reset);
   labelFile.onchange=()=>{reset();el('clearLabels').hidden=!labelFile.files.length};
   el('clearLabels').onclick=()=>{labelFile.value='';labelFile.onchange()};
   button.onclick=()=>{
@@ -105,7 +110,7 @@
         el('modes').hidden=false;
         finish(data.figures?.some(f=>f.error)?'Analysis complete. Some figures could not be drawn. See details below.':'Analysis complete. Run indices start at zero.');
       };
-      worker.postMessage(combined?{structure:file.files[0],labels:labelFile.files[0]}:file.files[0]);
+      worker.postMessage(combined?{structure:file.files[0],format:el('matrixFormat').value,popFile:el('matrixPop').files[0],labels:labelFile.files[0]}:file.files[0]);
     }catch(e){finish('Open the site through GitHub Pages or a local HTTP server. '+e.message)}
   };
 })();

@@ -58,16 +58,42 @@ function parameters() {
     .replace(/^[ \t]*REPEATS.*$/m, 'REPEATS 2000\t\t\t\t\t# If GREEDY_OPTION = 2, then REPEATS');
 }
 
-async function prepare(file, keepZip=false) {
+async function prepare(file, keepZip=false,format='structure',popFile) {
+  const q=format==='admixture';
+  let pops,count,names;
+  if(q && popFile){
+    pops=(await popFile.text()).split(/\r\n?|\n/).map(l=>l.trim()).filter(Boolean);
+    if(!pops.length)throw Error('Empty populations file.');
+    const numeric=pops.every(x=>/^-?\d+$/.test(x));
+    if(numeric){
+      if(pops.some(x=>Number(x)<-2147483648||Number(x)>2147483647))
+        throw Error('Population IDs must fit a signed 32-bit integer.');
+      pops=pops.map(x=>String(Number(x)));
+    }
+    const codes=new Map();
+    pops=pops.map(name=>{
+      if(!codes.has(name)) codes.set(name,numeric?name:String(codes.size+1));
+      return codes.get(name);
+    });
+    names=[...codes].map(([name,id])=>id+' '+name).join('\n')+'\n';
+  }
   const zip = new JSZip(), groups = new Map(), summary = [];
   for await (const {name,bytes} of unpack(file.name,await file.arrayBuffer())) {
-    const run = readStructure(bytes);
+    if(q && /\.(?:p|log|fam|bim|bed)$/i.test(name))continue;
+    const run = q?readQ(bytes,name,pops):readStructure(bytes);
+    if(q && count!==undefined && count!==run.count)throw Error(name+' has '+run.count+' individuals. Expected '+count+'.');
+    count=run.count;
     let path = 'input.files/'+name;
     for(let n=2;zip.file(path);n++) path='input.files/'+n+'_'+name;
     zip.file(path,bytes);
     run.path = path; run.name = path.split('/').pop();
     if (!groups.has(run.k)) groups.set(run.k,[]);
     groups.get(run.k).push(run);
+  }
+  if(!groups.size)throw Error('No runs found.');
+  if(names){
+    zip.file('population-labels.txt',names);
+    zip.file('population-ids.txt',pops.join('\n')+'\n');
   }
   for (const [k,runs] of [...groups].sort(([a],[b])=>a-b)) {
     const c = runs[0].count, r = runs.length;
@@ -84,6 +110,23 @@ CLUMPP clumpp.paramfile -i ClumppIndFile -o ClumppIndFile.output -j ClumppIndFil
     }
     summary.push([k,c,r,k===1?'Bypassed':'Prepared']);
   }
-  if(keepZip) return {zip,summary,groups};
+  if(keepZip) return {zip,summary,groups,names};
   return {summary,blob:await zip.generateAsync({type:'blob',compression:'DEFLATE'})};
+}
+
+function readQ(bytes,name,pops){
+  const lines=new TextDecoder().decode(bytes).split(/\r\n?|\n/).map(l=>l.trim()).filter(Boolean);
+  if(!lines.length)throw Error(name+' is empty.');
+  const k=lines[0].split(/\s+/).length;
+  if(pops && pops.length!==lines.length)throw Error(name+' has '+lines.length+' individuals but the populations file has '+pops.length+' entries.');
+  const table=lines.map((line,i)=>{
+    const q=line.split(/\s+/);
+    const where=name+', row '+(i+1);
+    if(q.length!==k)throw Error(where+' needs '+k+' columns.');
+    if(q.some(x=>!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(x)||!(+x>=0&&+x<=1)))
+      throw Error(where+' needs numeric proportions from 0 to 1. Remove headers and IDs.');
+    if(Math.abs(q.reduce((s,x)=>s+Number(x),0)-1)>0.010001)throw Error(where+' must sum to about 1.');
+    return [i+1,i+1,'(0)',pops?pops[i]:1,':',...q.map(Number)].join(' ')+'\n';
+  }).join('');
+  return {k,count:lines.length,table};
 }
