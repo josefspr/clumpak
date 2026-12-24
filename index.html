@@ -5,42 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLUMPAK · Main Pipeline</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#1c3547;background:#f4f7f9;font:16px/1.5 system-ui,sans-serif}
-main,header div{width:min(92%,850px);margin:auto}
-header{background:#16354c;color:white;border-bottom:4px solid #48b5a4}
-header div{display:flex;align-items:center;gap:16px;padding:19px 0;flex-wrap:wrap}
-strong{font-size:26px;letter-spacing:1px}header span{color:#d9ebef;font-size:15px}
-main{padding:26px 0 60px}h1,h2,p,figure{margin:0}h1{font-size:29px}h2{font-size:21px}p{margin-top:6px}
-section{background:white;padding:clamp(16px,4vw,30px);border:1px solid #cedbe3;border-radius:10px;margin-top:22px}
-a,summary{color:#006b74;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-details{margin:5px 0 18px}details p,small,footer{color:#496275;font-size:14px}small{display:block;margin:4px 0}
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;background:#f9f9f7;color:#212529;font:20px/1.5 Helvetica,Arial,sans-serif}
+nav{display:flex;flex-wrap:wrap;background:#f8f9fa;padding:8px 5%}
+nav a{padding:8px;color:#777;text-decoration:none}
+nav a:hover,nav a[aria-current]{background:#9cb57b;color:black}
+header{text-align:center;font-size:16px;color:black;padding:14px 8px}
+h1,h2,h3{font-weight:500;line-height:1.2;color:#212529;margin:6px 0 12px}
+h1{font-size:clamp(28px,4.3vw,50px)}h2{font-size:32px}h3{font-size:28px}
+main{background:#e3cfac;padding:clamp(16px,4.5vw,50px);border-radius:6px}
+aside{font-size:18px;padding-bottom:16px;border-bottom:1px solid #afa184;margin-bottom:22px;overflow-wrap:anywhere}
+p{margin:0 0 14px}section{margin-top:26px;border-top:1px solid #afa184;padding-top:18px}
+figure{margin:20px 0}a,summary{color:#0645ab;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+details{margin:5px 0 18px}details p,small,footer{color:#413d36;font-size:16px}small{display:block;margin:4px 0}
 fieldset{padding:0;border:0;margin:0;min-width:0}legend,b{font-weight:650}legend{padding:0;margin-bottom:8px}
-.group{border-block:1px solid #dce5eb;padding:16px 0;margin:18px 0}
+.group{border-block:1px solid #bcae93;padding:16px 0;margin:18px 0}
 .choice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:5px 0}
 .choice label{display:flex;align-items:center;gap:9px;min-width:165px;font-weight:600;cursor:pointer}
-input[type=radio]{width:18px;height:18px;accent-color:#00786f;margin:0}
-input[type=file]{display:block;font:inherit;font-size:14px;width:100%;padding:5px;border:1px solid #b1c4cf;border-radius:6px;margin-top:9px;color:#405869}
-input::file-selector-button,button{font:inherit;font-weight:600;border:0;border-radius:5px;background:#e7eff4;color:#193b52;padding:9px 15px;cursor:pointer}
-input::file-selector-button{margin-right:12px}button[type=submit]{background:#006b67;color:white}
+input[type=radio]{width:18px;height:18px;accent-color:#436536;margin:0}
+input[type=file]{display:block;font:inherit;font-size:16px;width:100%;padding:5px;border:1px solid #a99473;border-radius:6px;margin-top:9px;color:#212529;background:#fff}
+input::file-selector-button,button{font:inherit;font-weight:600;border:0;border-radius:5px;background:#faf8f2;color:#212529;padding:9px 15px;cursor:pointer}
+input::file-selector-button{margin-right:12px}button[type=submit]{background:#34522a;color:white}
 button:hover,input::file-selector-button:hover{filter:brightness(.95)}button:disabled{opacity:.6}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
 #status{overflow-wrap:anywhere;font-weight:600}#status:empty{margin:0}#status.bad{color:#a12525}
-[hidden]{display:none!important}.scroll{overflow:auto;margin-top:20px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:8px;text-align:left;border-bottom:1px solid #dce5eb}th{background:#eff5f7}
+[hidden]{display:none!important}.scroll{overflow:auto;margin-top:20px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:16px}td,th{padding:8px;text-align:left;border-bottom:1px solid #bcae93}th{background:#eff5f7}
 figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;height:auto}footer{margin-top:22px;text-align:center}
-#toggleOptions{margin-top:20px}#toggleOptions:before{content:"＋ ";color:#006b67}#toggleOptions[aria-expanded=true]:before{content:"− "}
-#advanced{background:#f6f9fa;border:1px solid #cedbe3;padding:18px;margin-top:12px;border-radius:7px}
-#advanced h3{margin:0 0 16px;font-size:18px}#advanced fieldset{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #dce5eb}
+#toggleOptions{margin-top:20px}#toggleOptions:before{content:"＋ ";color:#34522a}#toggleOptions[aria-expanded=true]:before{content:"− "}
+#advanced{background:#f5ecdb;border:1px solid #bcab8e;padding:18px;margin-top:12px;border-radius:7px}
+#advanced h3{margin:0 0 16px;font-size:18px}#advanced fieldset{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #bcae93}
 .methods{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}.methods label{display:flex;align-items:center;gap:7px;cursor:pointer}
-#repeatBox{margin-top:12px}input[type=number]{width:108px;padding:6px 8px;border:1px solid #93aeb3;border-radius:5px;font:inherit;color:inherit}#cost{color:#8b4712}#activeOptions{color:#006b67}
+#repeatBox{margin-top:12px}input[type=number]{width:108px;padding:6px 8px;border:1px solid #93aeb3;border-radius:5px;font:inherit;color:inherit}#cost{color:#8b4712}#activeOptions{color:#34522a}
+
+button[type=submit]{background:#9cb57b;color:#101b09;border:1px solid #708b50}
+#results{background:white;padding:16px}
+.help{font:bold 15px/1 Helvetica,Arial,sans-serif;border:1px solid #776b55;background:white;color:black;border-radius:50%;width:24px;height:24px;padding:0;vertical-align:middle;cursor:help}
+.help:hover,.help:focus{background:#34482a;color:white}
+[role=tooltip]{position:fixed;z-index:10;background:#222;color:white;font:16px/1.4 Helvetica,Arial,sans-serif;width:min(330px,94vw);padding:10px 14px;border-radius:5px;box-shadow:0 3px 10px #0003;max-height:48vh;overflow:auto}
+@media(max-width:760px){body,aside{font-size:17px}nav{font-size:16px;padding:4px}nav a{padding:6px 8px}#advanced{padding:12px}.choice{gap:6px}input[type=file]{font-size:14px}}
 </style>
 </head>
 <body>
-<header><div><strong>CLUMPAK</strong><span>Cluster Markov Packager Across <i>K</i></span></div></header>
-<main>
-<h1>Main Pipeline</h1>
-<p>Compare replicate runs from STRUCTURE or related programs, identify major and minor modes, and plot ancestry across values of <i>K</i>.</p>
+<nav aria-label="Clumpak"><a href="#mainPipe" aria-current="page">Main Pipeline</a>
+<a href="https://clumpak.evolseq.net/clumpak/distruct.html" target="_blank" rel="noopener">Distruct for many K’s</a>
+<a href="https://clumpak.evolseq.net/clumpak/compareDifferentPrograms.html" target="_blank" rel="noopener">Compare</a>
+<a href="https://clumpak.evolseq.net/clumpak/bestK.html" target="_blank" rel="noopener">Best K</a>
+<a href="https://clumpak.evolseq.net/clumpak/download.html" target="_blank" rel="noopener">Download</a>
+<a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener">Help</a>
+<a href="https://clumpak.evolseq.net/clumpak/contact.html" target="_blank" rel="noopener">Contact &amp; Citing</a>
+<a href="https://clumpak.evolseq.net/clumpak/issues.html" target="_blank" rel="noopener">Issues</a></nav>
+<header>Prof. Itay Mayrose Lab - Plant Evolution, bioinformatics, &amp; comparative genomics
+<h1>Clumpak - <u>Clu</u>ster <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <i><u>K</u></i></h1></header>
+<main id="mainPipe">
+<aside>For support, email <a href="mailto:evolseq@tauex.tau.ac.il?subject=CLUMPAK%20support">evolseq@tauex.tau.ac.il</a> or check <a href="https://clumpak.evolseq.net/clumpak/issues.html" target="_blank" rel="noopener">Known Issues</a>.</aside>
+<h2>Main Pipeline</h2>
+<p>CLUMPAK compares replicate runs from STRUCTURE and related programs. It identifies major and minor modes, aligns clusters and plots ancestry across values of <i>K</i>.</p>
+<p>Choose STRUCTURE for complete reports or their individual membership tables. Choose ADMIXTURE for plain Q matrices. Include up to 5,000 individuals in the same order in every run. An optional labels or populations file lets you group individuals in the plots. See <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener">Help</a> for formats and the examples below to try the pipeline.</p>
 <section>
-<h2>Run Main Pipeline</h2>
+<h3>Run Main Pipeline</h3>
 <details><summary>Instructions</summary>
 <p>Use runs from the same dataset with individuals in the same order. Upload one ZIP containing the runs or a ZIP containing separate archives for each value of K. For a single run, zip the text file first.</p>
 <p>For STRUCTURE, use the original output files. For ADMIXTURE or another program, use one plain Q matrix per run, with one row per individual and one column per cluster. Use decimal proportions separated by spaces or tabs, without headers or IDs. Rows must sum to 1 within 0.01.</p>
@@ -48,11 +69,11 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 </details>
 <form id="run" name="structureServerForm">
 <fieldset id="inputs">
-<label for="data"><b>Upload ZIP file containing STRUCTURE or ADMIXTURE runs</b></label>
+<label for="data"><b>Upload ZIP file containing STRUCTURE or ADMIXTURE runs</b></label> <button type="button" class="help" aria-label="Help for Upload ZIP file containing STRUCTURE or ADMIXTURE runs" aria-describedby="tip0">?</button><span role="tooltip" id="tip0" hidden>Zip the output files together. Each file represents one run. You can also group runs by K in separate ZIP files inside the main ZIP.</span>
 <input type="file" name="structureZipFile" id="data" accept=".zip" required>
 <small>ZIP required, including for a single run. Up to 5,000 individuals and 102.4 MB across all uploads.</small>
 <div class="group"><fieldset>
-<legend>Format of the uploaded result files</legend>
+<legend>Format of the uploaded result files <button type="button" class="help" aria-label="Help for Format of the uploaded result files" aria-describedby="tip1">?</button><span role="tooltip" id="tip1" hidden>Select STRUCTURE for reports with individual IDs. Select ADMIXTURE for numeric proportions alone, including Q matrices from other programs.</span></legend>
 <div class="choice"><label><input type="radio" name="inputtype" value="structure" checked>STRUCTURE</label>
 <a href="examples/Structure_toy_data.zip" download>Example ZIP</a></div>
 <div class="choice"><label><input type="radio" name="inputtype" value="admixture">ADMIXTURE</label>
@@ -60,12 +81,12 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <small>Choose ADMIXTURE for simple Q matrices from other STRUCTURE-like programs.</small>
 </fieldset></div>
 <div id="labelsBox">
-<label for="labels"><b>Upload labels file for DISTRUCT</b> (optional)</label> · <a href="examples/toy_data_labels.txt" download>Example labels</a>
+<label for="labels"><b>Upload labels file for DISTRUCT</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload labels file for DISTRUCT (optional)" aria-describedby="tip2">?</button><span role="tooltip" id="tip2" hidden>List each population ID followed by its display name. Match the IDs in the STRUCTURE reports and list populations in the desired plot order.</span> · <a href="examples/toy_data_labels.txt" download>Example labels</a>
 <small>One population ID and name per line. File order sets the plot order.</small>
 <input type="file" name="distructLabelsFile" id="labels">
 </div>
 <div id="popBox" hidden>
-<label for="pop"><b>Upload populations file</b> (optional)</label> · <a href="examples/toy_data_populations_file.txt" download>Example populations</a>
+<label for="pop"><b>Upload populations file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload populations file (optional)" aria-describedby="tip3">?</button><span role="tooltip" id="tip3" hidden>Supply one population code per individual in matrix row order. Without this file, all individuals appear in one group.</span> · <a href="examples/toy_data_populations_file.txt" download>Example populations</a>
 <small>One population code or name per individual, in Q matrix row order. Avoid blank lines. Codes such as 01 and 1 are distinct. Omit this file to plot all individuals as one group.</small>
 <input type="file" id="pop" name="populations_file">
 </div>
@@ -73,7 +94,7 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <div id="advanced" hidden>
 <h3>Computational options</h3>
 <fieldset>
-<legend>CLUMPP search method</legend>
+<legend>CLUMPP search method <button type="button" class="help" aria-label="Help for CLUMPP search method" aria-describedby="tip4">?</button><span role="tooltip" id="tip4" hidden>Full search tries every alignment and is practical only for small jobs. Greedy aligns runs one at a time. LargeKGreedy is faster for larger K.</span></legend>
 <div class="methods">
 <label><input type="radio" name="method" value="1"> Full search</label>
 <label><input type="radio" name="method" value="2"> Greedy</label>
@@ -81,13 +102,13 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 </div>
 <small id="cost" hidden></small>
 <div id="repeatBox">
-<label for="repeats">Random input order repeats</label>
+<label for="repeats">Random input order repeats</label> <button type="button" class="help" aria-label="Help for Random input order repeats" aria-describedby="tip5">?</button><span role="tooltip" id="tip5" hidden>Each repeat changes the order of the input runs. More repeats explore more alignments and increase processing time.</span>
 <input id="repeats" type="number" min="500" max="10000" step="100" value="2000" required>
 <small>500 to 10,000 in steps of 100. More repeats take longer.</small>
 </div>
 </fieldset>
 <fieldset>
-<legend>MCL similarity threshold</legend>
+<legend>MCL similarity threshold <button type="button" class="help" aria-label="Help for MCL similarity threshold" aria-describedby="tip6">?</button><span role="tooltip" id="tip6" hidden>MCL groups similar runs into modes. A higher cutoff removes more connections between runs. Dynamic selects a separate cutoff for each K.</span></legend>
 <div class="methods">
 <label><input type="radio" name="cut" value="auto" checked> Dynamic (default)</label>
 <label><input type="radio" name="cut" value="manual"> User defined</label>
@@ -96,7 +117,7 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <small>Dynamic calculates a cutoff for each K. A fixed cutoff from 0 to 0.99 applies to all K values.</small>
 </fieldset>
 <fieldset>
-<legend>DISTRUCT minimum cluster size</legend>
+<legend>DISTRUCT minimum cluster size <button type="button" class="help" aria-label="Help for DISTRUCT minimum cluster size" aria-describedby="tip7">?</button><span role="tooltip" id="tip7" hidden>This fraction determines which minor modes appear in the plots. At 0.20 with 20 runs, a mode needs at least four runs. The major mode is always shown.</span></legend>
 <div class="methods">
 <label><input type="radio" name="sizeMode" value="auto" checked> Default (10%)</label>
 <label><input type="radio" name="sizeMode" value="manual"> User defined</label>
@@ -106,12 +127,12 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 </fieldset>
 <button type="button" id="defaults">Restore computational defaults</button>
 <h3 style="margin-top:24px">Graphical options</h3>
-<label for="draw"><b>Upload a DISTRUCT drawparams file</b> (optional)</label> · <a href="examples/drawparams.txt" download>Example drawparams</a>
+<label for="draw"><b>Upload a DISTRUCT drawparams file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload a DISTRUCT drawparams file (optional)" aria-describedby="tip8">?</button><span role="tooltip" id="tip8" hidden>Start from the example drawparams file to change label orientation and plot styling. CLUMPAK sets the file paths and dimensions.</span> · <a href="examples/drawparams.txt" download>Example drawparams</a>
 <small>Use the example for vertical population labels. CLUMPAK sets the input files, dimensions and individual width automatically and turns off top labels.</small>
 <input type="file" id="draw" name="drawparamsFile">
 <button id="clearDraw" type="button" hidden>Remove drawparams</button>
 <div style="margin-top:18px">
-<label for="colors"><b>Upload a DISTRUCT colors file</b> (optional)</label> · <a href="examples/colors_file.txt" download>Example colors</a>
+<label for="colors"><b>Upload a DISTRUCT colors file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload a DISTRUCT colors file (optional)" aria-describedby="tip9">?</button><span role="tooltip" id="tip9" hidden>Assign a color to each cluster number through the largest K. Use the example file for the format and supported color names.</span> · <a href="examples/colors_file.txt" download>Example colors</a>
 <small>Use one cluster ID and color per line, such as <code>1 blue</code> or <code>2 color58</code>. Include every ID from 1 through the largest K. For grayscale, use shades from 0 to 1.</small>
 <input type="file" id="colors" name="colorsFile">
 <button id="clearColors" type="button" hidden>Remove colors</button>
@@ -267,6 +288,30 @@ form.onsubmit=e=>{
   }catch(error){finish(error.message,true)}
 };
 sync();
+</script>
+<script>
+(()=>{
+ let active, timer;
+ function close(){clearTimeout(timer);if(active)active.nextElementSibling.hidden=true;active=null}
+ function show(b){
+   close();active=b;
+   const t=b.nextElementSibling,r=b.getBoundingClientRect();
+   t.hidden=false;
+   t.style.left=Math.max(6,Math.min(innerWidth-t.offsetWidth-12,r.left-t.offsetWidth/2+12))+'px';
+   t.style.top=(r.bottom+t.offsetHeight+6<innerHeight?r.bottom+4:Math.max(4,r.top-t.offsetHeight-4))+'px';
+ }
+ for(const b of document.querySelectorAll('.help')){
+   const t=b.nextElementSibling;
+   b.onmouseenter=b.onfocus=b.onclick=()=>show(b);
+   b.onblur=close;
+   b.onmouseleave=t.onmouseleave=()=>{if(active===b)timer=setTimeout(close,200)};
+   t.onmouseenter=()=>clearTimeout(timer);
+ }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ document.addEventListener('pointerdown',e=>{if(active&&e.target!==active&&e.target!==active.nextElementSibling)close()});
+ window.addEventListener('scroll',close);
+ window.addEventListener('resize',close);
+})();
 </script>
 </body>
 </html>
