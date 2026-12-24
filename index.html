@@ -56,6 +56,20 @@ input[type=file]::file-selector-button{background:#fff;border:1px solid #999;col
 .info:not([open]) summary span:last-child,.info[open] summary span:first-child{display:none}
 .info p{color:inherit;font:inherit;margin-top:12px}
 @media(max-width:960px){header>div{width:100%}nav{padding:0 4px}}
+#job{overflow-wrap:anywhere}
+#job h2{font-size:clamp(22px,3vw,30px)}
+#job h3{font-size:24px}
+#state{font-style:italic;color:#305326}
+#state.bad{color:#92231c}
+#job details{margin:22px 0}
+#log{max-height:16em;overflow:auto;background:#fffaf1;padding:16px;white-space:pre-wrap;font:15px/1.55 monospace}
+#plots figure{padding:15px;background:white;border-radius:4px}
+#plots img{max-width:1100px;margin:12px 0}
+#plots a{font-size:16px}
+#job figcaption{font-size:18px}
+#job #results{background:transparent;padding:18px 0}
+#outputs{margin-bottom:24px}
+#outputs a{display:block;width:fit-content}
 </style>
 </head>
 <body>
@@ -71,7 +85,7 @@ input[type=file]::file-selector-button{background:#fff;border:1px solid #999;col
 <h1>Clumpak - <u>Clu</u>ster <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <i><u>K</u></i></h1></div></header>
 <main id="mainPipe">
 
-<h2>Main Pipeline</h2>
+<div id="entry"><h2>Main Pipeline</h2>
 <p>CLUMPAK - <u>Clu</u>stering <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <u>K</u> - was developed in order to aid users analyse the results of STRUCTURE-like programs. The software offers a few alternative modes of action, please go to the <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener"><i>Help</i></a> section for detailed about these modes.</p>
 <details class="info"><summary><span>Show more</span><span>Show less</span></summary>
 <p>The main pipeline offers a full pipeline for the summation and graphical representation of the results previously obtained by the user using a STRUCTURE-like program. The input files required by the main pipeline are the Q-matrices obtained by STRUCTURE, or by other STRUCTURE-like programs, properly formatted to match one of the two input formats supported by CLUMPAK. We currently support up to 5000 individuals in a dataset, due to graphical constraints. Since STRUCTURE format is fully supported, STRUCTURE runs do not have to be modified and can be submitted as is. STRUCTURE runs can also be truncated, such that each run is reduced to the Q-matrix part. See the <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener"><i>Help</i></a> section or the links below for examples. An optional input that affects the graphical representation of the results is a file containing population codes and names, in the order that the user wishes to see in the results. For further details on supported formats and how to zip input files please refer to the <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener"><i>Help</i></a> section.</p>
@@ -151,18 +165,29 @@ input[type=file]::file-selector-button{background:#fff;border:1px solid #999;col
 </div>
 <small id="colorName"></small><small id="drawName"></small><small id="activeOptions"></small>
 </fieldset>
-<div class="actions"><button type="submit" id="submitFormBtn">Run Main Pipeline</button><button type="reset" id="reset">Reset</button><button type="button" id="cancel" hidden>Cancel</button></div>
+<div class="actions"><button type="submit" id="submitFormBtn">Run Main Pipeline</button><button type="reset" id="reset">Reset</button></div>
 <small>Analysis runs in your browser. Your files stay on this device.</small>
-<p role="status" id="status"></p>
+<p id="formError" role="alert"></p><a href="#results" id="resume" hidden>View results and log</a>
 </form>
 </section>
+</div>
+<div id="job" hidden>
+<h2 tabindex="-1" id="jobType">Job type: CLUMPAK - main pipeline</h2>
+<h3>Job status: <span id="state" role="status"></span></h3>
+<p role="status" id="status"></p>
+<button type="button" id="cancel" hidden>Cancel analysis</button>
+<div id="content">
+<details id="historyLog" open><summary>Log Data</summary><pre id="log" role="log" tabindex="0"></pre></details>
 <section id="results" hidden>
-<h2>Results</h2>
-<div class="actions"><a id="archive" download="clumpak-results.zip">Download results ZIP</a><a id="pdfLink" download="figures.pdf" hidden>Download figures PDF</a></div>
-<div class="scroll"><table><thead><tr><th>K</th><th>Cutoff</th><th>Mode</th><th>Runs</th><th>Mean similarity</th><th>Run indices (from 0)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h3>Output files:</h3>
+<div id="outputs"><a id="archive" download="clumpak-results.zip">Download results ZIP</a>
+<a id="pdfLink" download="figures.pdf" hidden>Download figures PDF</a></div>
+<h3>Output Images:</h3>
 <div id="plots"></div>
 </section>
-
+</div>
+<a href="#mainPipe">Back to Main Pipeline</a>
+</div>
 <aside>For support, email <a href="mailto:evolseq@tauex.tau.ac.il?subject=CLUMPAK%20support">evolseq@tauex.tau.ac.il</a> or check <a href="https://clumpak.evolseq.net/clumpak/issues.html" target="_blank" rel="noopener">Known Issues</a>.</aside>
 </main>
 <script>
@@ -176,7 +201,12 @@ let worker;
     return url;
   }
   function previews(data){
-    for(const {title,svg,error} of data.figures||[]){
+    const sorted=[...(data.figures||[])].sort((a,b)=>a.k-b.k ||
+      Number(a.name==='MajorCluster')-Number(b.name==='MajorCluster') ||
+      a.name.localeCompare(b.name,'en',{numeric:true}));
+    if(!sorted.length)el('plots').textContent='No images available.';
+    for(const {k,name,fraction,similarity,lnProb,svg,error} of sorted){
+      const title='K='+k+' '+name+' | '+fraction+' runs | Mean similarity '+similarity+' | Mean LnProb '+lnProb;
       const fig=document.createElement('figure'),cap=document.createElement('figcaption');
       cap.textContent=title;
       fig.append(cap);
@@ -203,7 +233,9 @@ let worker;
 function clearResults(){
   for(const url of urls.splice(0))URL.revokeObjectURL(url);
   el('results').hidden=el('pdfLink').hidden=true;
-  el('rows').replaceChildren();
+  el('resume').hidden=true;
+  el('formError').textContent='';
+  el('log').textContent='';
   el('plots').replaceChildren();
   el('status').textContent='';
   el('status').className='';
@@ -255,11 +287,44 @@ function sync(){
   el('popBox').hidden=el('pop').disabled=!q;
   clearResults();
 }
+function route(){
+  const show=location.hash==='#results'&&!el('resume').hidden;
+  el('job').hidden=!show;
+  el('entry').hidden=show;
+  document.title='CLUMPAK · '+(show?'Results':'Main Pipeline');
+  if(show)el('jobType').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+function logLine(message){
+  const log=el('log');
+  const follow=log.scrollTop+log.clientHeight>=log.scrollHeight-10;
+  log.append(new Date().toLocaleTimeString()+'  '+message+'\n');
+  if(follow)log.scrollTop=log.scrollHeight;
+}
+function startJob(){
+  el('resume').hidden=false;
+  el('state').textContent='Running';
+  el('state').className='';
+  el('content').prepend(el('historyLog'));
+  el('historyLog').open=true;
+  location.hash='#results';
+  route();
+  logLine('Starting analysis…');
+}
 function busy(value){
+  el('toggleOptions').disabled=value;
   el('inputs').disabled=el('submitFormBtn').hidden=el('reset').hidden=value;
   el('cancel').hidden=!value;
 }
 function finish(message,error=false){
+  const cancelled=message==='Analysis cancelled.';
+  el('state').textContent=error?'Failed':cancelled?'Cancelled':'Finished';
+  el('state').className=error?'bad':'';
+  logLine(message);
+  el('content').append(el('historyLog'));
+  el('historyLog').open=error;
+  if(error)el('formError').textContent=message;
   worker?.terminate();
   worker=null;
   busy(false);
@@ -278,21 +343,18 @@ form.onsubmit=e=>{
   else request.popFile=el('pop').files[0];
   clearResults();
   const total=['structure','popFile','labels','colors','draw'].reduce((sum,key)=>sum+(request[key]?.size||0),0);
+  startJob();
   if(total>102400000)return finish('Combined uploads exceed 102,400,000 bytes.',true);
   busy(true);
   el('status').textContent='Starting analysis…';
   try{
-    worker=new Worker('mcl-worker-v13.1.js');
+    worker=new Worker('mcl-worker-v14.js');
     worker.onerror=e=>finish(e.message||'Could not load the pipeline. Check the site files and open the page over HTTPS.',true);
     worker.onmessage=({data})=>{
       if(data.error)return finish(data.error,true);
-      if(data.progress){el('status').textContent=data.progress;return}
+      if(data.progress){logLine(data.progress);el('status').textContent=data.progress;return}
       el('archive').href=objectURL(data.blob);
-      for(const values of data.summary){
-        const row=el('rows').insertRow();
-        values.forEach((v,i)=>row.insertCell().textContent=i===4?Number(v).toFixed(5):v);
-      }
-      previews(data);
+      try{previews(data)}catch(err){return finish(err.message,true)}
       el('results').hidden=false;
       finish((data.warning?data.warning+" ":"")+(data.figures?.some(f=>f.error)?'Analysis complete. Some plots are unavailable. See details below.':'Analysis complete. Your results are ready below.'));
     };
@@ -300,6 +362,7 @@ form.onsubmit=e=>{
   }catch(error){finish(error.message,true)}
 };
 sync();
+route();
 </script>
 <script>
 (()=>{
