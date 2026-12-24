@@ -109,8 +109,14 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <small>Use the example for vertical population labels. CLUMPAK sets the input files, dimensions and individual width automatically and turns off top labels.</small>
 <input type="file" id="draw" name="drawparamsFile">
 <button id="clearDraw" type="button" hidden>Remove drawparams</button>
+<div style="margin-top:18px">
+<label for="colors"><b>Upload a DISTRUCT colors file</b> (optional)</label> · <a href="examples/colors_file.txt" download>Example colors</a>
+<small>Use one cluster ID and color per line, such as <code>1 blue</code> or <code>2 color58</code>. Include every ID from 1 through the largest K. For grayscale, use shades from 0 to 1.</small>
+<input type="file" id="colors" name="colorsFile">
+<button id="clearColors" type="button" hidden>Remove colors</button>
 </div>
-<small id="drawName"></small><small id="activeOptions"></small>
+</div>
+<small id="colorName"></small><small id="drawName"></small><small id="activeOptions"></small>
 </fieldset>
 <div class="actions"><button type="submit" id="submitFormBtn">Run Main Pipeline</button><button type="reset" id="reset">Reset</button><button type="button" id="cancel" hidden>Cancel</button></div>
 <small>Analysis runs in your browser. Your files stay on this device.</small>
@@ -202,7 +208,11 @@ el('defaults').onclick=()=>{
 el('advanced').oninput=()=>{updateOptions();clearResults()};
 form.addEventListener('invalid',e=>{if(el('advanced').contains(e.target))expand(true)},true);
 el('clearDraw').onclick=()=>{el('draw').value='';sync()};
+el('clearColors').onclick=()=>{el('colors').value='';sync()};
 function sync(){
+  const selected=el('colors').files[0];
+  el('clearColors').hidden=!selected;
+  el('colorName').textContent=selected?'Colors · '+selected.name:'';
   el('drawName').textContent=el('draw').files.length?'DISTRUCT · '+el('draw').files[0].name:'';
   el('clearDraw').hidden=!el('draw').files.length;
   updateOptions();
@@ -229,14 +239,14 @@ form.onsubmit=e=>{
   e.preventDefault();
   if(worker)return;
   const format=form.elements.inputtype.value;
-  const request={draw:el("draw").files[0],format,options:options(),structure:el('data').files[0]};
+  const request={colors:el('colors').files[0],draw:el("draw").files[0],format,options:options(),structure:el('data').files[0]};
   if(format==='structure')request.labels=el('labels').files[0];
   else request.popFile=el('pop').files[0];
   clearResults();
   busy(true);
   el('status').textContent='Starting analysis…';
   try{
-    worker=new Worker('mcl-worker-v11.js');
+    worker=new Worker('mcl-worker-v12.js');
     worker.onerror=e=>finish(e.message||'Could not load the pipeline. Check the site files and open the page over HTTPS.',true);
     worker.onmessage=({data})=>{
       if(data.error)return finish(data.error,true);
@@ -248,7 +258,7 @@ form.onsubmit=e=>{
       }
       previews(data);
       el('results').hidden=false;
-      finish(data.figures?.some(f=>f.error)?'Analysis complete. Some plots are unavailable. See details below.':'Analysis complete. Your results are ready below.');
+      finish((data.warning?data.warning+" ":"")+(data.figures?.some(f=>f.error)?'Analysis complete. Some plots are unavailable. See details below.':'Analysis complete. Your results are ready below.'));
     };
     worker.postMessage(request);
   }catch(error){finish(error.message,true)}
