@@ -202,10 +202,15 @@ let worker;
   }
   function previews(data){
     const sorted=[...(data.figures||[])].sort((a,b)=>a.k-b.k ||
-      Number(a.name==='MajorCluster')-Number(b.name==='MajorCluster') ||
+      Number(b.name==='MajorCluster')-Number(a.name==='MajorCluster') ||
       a.name.localeCompare(b.name,'en',{numeric:true}));
     if(!sorted.length)el('plots').textContent='No images available.';
-    for(const {k,name,fraction,similarity,lnProb,svg,error} of sorted){
+    const counts=new Map();
+    for(const {k,name} of sorted){
+      if(name.startsWith('MinorCluster'))counts.set(k,(counts.get(k)||0)+1);
+    }
+    for(const {k,name:originalName,fraction,similarity,lnProb,svg,error} of sorted){
+      const name=counts.get(k)===1 && originalName.startsWith('MinorCluster')?'MinorCluster':originalName;
       const title='K='+k+' '+name+' | '+fraction+' runs | Mean similarity '+similarity+' | Mean LnProb '+lnProb;
       const fig=document.createElement('figure'),cap=document.createElement('figcaption');
       cap.textContent=title;
