@@ -104,8 +104,13 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <small>Enter a fraction from 0 to 0.95 in steps of 0.05. For each K, the minimum is the number of runs times this fraction, rounded down. The major mode is always retained.</small>
 </fieldset>
 <button type="button" id="defaults">Restore computational defaults</button>
+<h3 style="margin-top:24px">Graphical options</h3>
+<label for="draw"><b>Upload a DISTRUCT drawparams file</b> (optional)</label> · <a href="examples/drawparams.txt" download>Example drawparams</a>
+<small>Use the example for vertical population labels. CLUMPAK sets the input files, dimensions and individual width automatically and turns off top labels.</small>
+<input type="file" id="draw" name="drawparamsFile">
+<button id="clearDraw" type="button" hidden>Remove drawparams</button>
 </div>
-<small id="activeOptions"></small>
+<small id="drawName"></small><small id="activeOptions"></small>
 </fieldset>
 <div class="actions"><button type="submit" id="submitFormBtn">Run Main Pipeline</button><button type="reset" id="reset">Reset</button><button type="button" id="cancel" hidden>Cancel</button></div>
 <small>Analysis runs in your browser. Your files stay on this device.</small>
@@ -188,7 +193,7 @@ function updateOptions(){
 }
 el('toggleOptions').onclick=()=>expand(el('advanced').hidden);
 el('defaults').onclick=()=>{
-  for(const field of el('advanced').querySelectorAll('input')){
+  for(const field of el('advanced').querySelectorAll('input:not([type=file])')){
     if(field.type==='radio')field.checked=field.defaultChecked;
     else field.value=field.defaultValue;
   }
@@ -196,7 +201,10 @@ el('defaults').onclick=()=>{
 };
 el('advanced').oninput=()=>{updateOptions();clearResults()};
 form.addEventListener('invalid',e=>{if(el('advanced').contains(e.target))expand(true)},true);
+el('clearDraw').onclick=()=>{el('draw').value='';sync()};
 function sync(){
+  el('drawName').textContent=el('draw').files.length?'DISTRUCT · '+el('draw').files[0].name:'';
+  el('clearDraw').hidden=!el('draw').files.length;
   updateOptions();
   const q=form.elements.inputtype.value==='admixture';
   el('labelsBox').hidden=el('labels').disabled=q;
@@ -221,14 +229,14 @@ form.onsubmit=e=>{
   e.preventDefault();
   if(worker)return;
   const format=form.elements.inputtype.value;
-  const request={format,options:options(),structure:el('data').files[0]};
+  const request={draw:el("draw").files[0],format,options:options(),structure:el('data').files[0]};
   if(format==='structure')request.labels=el('labels').files[0];
   else request.popFile=el('pop').files[0];
   clearResults();
   busy(true);
   el('status').textContent='Starting analysis…';
   try{
-    worker=new Worker('mcl-worker-v10.js');
+    worker=new Worker('mcl-worker-v11.js');
     worker.onerror=e=>finish(e.message||'Could not load the pipeline. Check the site files and open the page over HTTPS.',true);
     worker.onmessage=({data})=>{
       if(data.error)return finish(data.error,true);
