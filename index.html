@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLUMPAK · Main Pipeline</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1140px;background:#f9f9f7;color:#212529;font:20px/1.5 Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;width:100%;background:#f9f9f7;color:#212529;font:20px/1.5 Helvetica,Arial,sans-serif}
 nav{display:flex;flex-wrap:wrap;background:#f8f9fa;padding:8px 5%}
 nav a{padding:8px;color:#777;text-decoration:none}
 nav a:hover,nav a[aria-current]{background:#9cb57b;color:black}
@@ -43,11 +43,11 @@ button[type=submit]{background:#9cb57b;color:#101b09;border:1px solid #708b50}
 [role=tooltip]{position:fixed;z-index:10;background:#222;color:white;font:16px/1.4 Helvetica,Arial,sans-serif;width:min(330px,94vw);padding:10px 14px;border-radius:5px;box-shadow:0 3px 10px #0003;max-height:48vh;overflow:auto}
 @media(max-width:760px){body,aside{font-size:17px}nav{font-size:16px;padding:4px}nav a{padding:6px 8px}#advanced{padding:12px}.choice{gap:6px}input[type=file]{font-size:14px}}
 
-nav{background:#b1c27c;padding:0 5.6%}
+nav{background:#b1c27c;padding:0 clamp(8px,4.5vw,50px)}
 nav a{padding:6px 8px}
 nav a[aria-current]{color:#555}
 header{background:#9cb57b;padding:18px 0 12px}
-header>div{width:83.333%;padding:0 10px}
+header>div{width:100%;padding:0 10px}
 h1{font-variant:small-caps;font-size:clamp(30px,4.45vw,50px);margin:0;line-height:1.2}
 main{border-radius:0 0 6px 6px}
 input[type=file]{background:transparent;border:none;padding:0;color:inherit}
