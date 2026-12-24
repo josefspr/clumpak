@@ -42,6 +42,20 @@ button[type=submit]{background:#9cb57b;color:#101b09;border:1px solid #708b50}
 .help:hover,.help:focus{background:#34482a;color:white}
 [role=tooltip]{position:fixed;z-index:10;background:#222;color:white;font:16px/1.4 Helvetica,Arial,sans-serif;width:min(330px,94vw);padding:10px 14px;border-radius:5px;box-shadow:0 3px 10px #0003;max-height:48vh;overflow:auto}
 @media(max-width:760px){body,aside{font-size:17px}nav{font-size:16px;padding:4px}nav a{padding:6px 8px}#advanced{padding:12px}.choice{gap:6px}input[type=file]{font-size:14px}}
+
+nav{background:#b1c27c;padding:0 5.6%}
+nav a{padding:6px 8px}
+nav a[aria-current]{color:#555}
+header{background:#9cb57b;padding:18px 0 12px}
+header>div{width:83.333%;padding:0 10px}
+h1{font-variant:small-caps;font-size:clamp(30px,4.45vw,50px);margin:0;line-height:1.2}
+main{border-radius:0 0 6px 6px}
+input[type=file]{background:transparent;border:none;padding:0;color:inherit}
+input[type=file]::file-selector-button{background:#fff;border:1px solid #999;color:#212529;font-weight:400}
+.info summary{width:fit-content}
+.info:not([open]) summary span:last-child,.info[open] summary span:first-child{display:none}
+.info p{color:inherit;font:inherit;margin-top:12px}
+@media(max-width:960px){header>div{width:100%}nav{padding:0 4px}}
 </style>
 </head>
 <body>
@@ -53,41 +67,38 @@ button[type=submit]{background:#9cb57b;color:#101b09;border:1px solid #708b50}
 <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener">Help</a>
 <a href="https://clumpak.evolseq.net/clumpak/contact.html" target="_blank" rel="noopener">Contact &amp; Citing</a>
 <a href="https://clumpak.evolseq.net/clumpak/issues.html" target="_blank" rel="noopener">Issues</a></nav>
-<header>Prof. Itay Mayrose Lab - Plant Evolution, bioinformatics, &amp; comparative genomics
-<h1>Clumpak - <u>Clu</u>ster <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <i><u>K</u></i></h1></header>
+<header><div>Prof. Itay Mayrose Lab - Plant Evolution, bioinformatics, &amp; comparative genomics
+<h1>Clumpak - <u>Clu</u>ster <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <i><u>K</u></i></h1></div></header>
 <main id="mainPipe">
 <aside>For support, email <a href="mailto:evolseq@tauex.tau.ac.il?subject=CLUMPAK%20support">evolseq@tauex.tau.ac.il</a> or check <a href="https://clumpak.evolseq.net/clumpak/issues.html" target="_blank" rel="noopener">Known Issues</a>.</aside>
 <h2>Main Pipeline</h2>
-<p>CLUMPAK compares replicate runs from STRUCTURE and related programs. It identifies major and minor modes, aligns clusters and plots ancestry across values of <i>K</i>.</p>
-<p>Choose STRUCTURE for complete reports or their individual membership tables. Choose ADMIXTURE for plain Q matrices. Include up to 5,000 individuals in the same order in every run. An optional labels or populations file lets you group individuals in the plots. See <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener">Help</a> for formats and the examples below to try the pipeline.</p>
+<p>CLUMPAK - <u>Clu</u>stering <u>M</u>arkov <u>P</u>ackager <u>A</u>cross <u>K</u> - was developed in order to aid users analyse the results of STRUCTURE-like programs. The software offers a few alternative modes of action, please go to the <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener"><i>Help</i></a> section for detailed about these modes.</p>
+<details class="info"><summary><span>Show more</span><span>Show less</span></summary>
+<p>The main pipeline offers a full pipeline for the summation and graphical representation of the results previously obtained by the user using a STRUCTURE-like program. The input files required by the main pipeline are the Q-matrices obtained by STRUCTURE, or by other STRUCTURE-like programs, properly formatted to match one of the two input formats supported by CLUMPAK. We currently support up to 5000 individuals in a dataset, due to graphical constraints. Since STRUCTURE format is fully supported, STRUCTURE runs do not have to be modified and can be submitted as is. STRUCTURE runs can also be truncated, such that each run is reduced to the Q-matrix part. See the <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener"><i>Help</i></a> section or the links below for examples. An optional input that affects the graphical representation of the results is a file containing population codes and names, in the order that the user wishes to see in the results. For further details on supported formats and how to zip input files please refer to the <a href="https://clumpak.evolseq.net/clumpak/help.html" target="_blank" rel="noopener"><i>Help</i></a> section.</p>
+</details>
 <section>
 <h3>Run Main Pipeline</h3>
-<details><summary>Instructions</summary>
-<p>Use runs from the same dataset with individuals in the same order. Upload one ZIP containing the runs or a ZIP containing separate archives for each value of K. For a single run, zip the text file first.</p>
-<p>For STRUCTURE, use the original output files. For ADMIXTURE or another program, use one plain Q matrix per run, with one row per individual and one column per cluster. Use decimal proportions separated by spaces or tabs, without headers or IDs. Rows must sum to 1 within 0.01.</p>
-<p>To try the examples, download the ZIP beside the format and the matching optional text file below. Choose both files without unpacking the ZIP. Keep this page open until results are ready.</p>
-</details>
 <form id="run" name="structureServerForm">
 <fieldset id="inputs">
-<label for="data"><b>Upload ZIP file containing STRUCTURE or ADMIXTURE runs</b></label> <button type="button" class="help" aria-label="Help for Upload ZIP file containing STRUCTURE or ADMIXTURE runs" aria-describedby="tip0">?</button><span role="tooltip" id="tip0" hidden>Zip the output files together. Each file represents one run. You can also group runs by K in separate ZIP files inside the main ZIP.</span>
+<label for="data"><b>Upload ZIP file containing STRUCTURE or ADMIXTURE runs</b></label> <button type="button" class="help" aria-label="Help for Upload ZIP file containing STRUCTURE or ADMIXTURE runs" aria-describedby="tip0">?</button><span role="tooltip" id="tip0" hidden>This zip should contain:<br> separate zip files, each with runs for a single K value <br> OR <br>a zip file containing all your runs together <br> (not separated according to K)</span>
 <input type="file" name="structureZipFile" id="data" accept=".zip" required>
 <small>ZIP required, including for a single run. Up to 5,000 individuals and 102.4 MB across all uploads.</small>
 <div class="group"><fieldset>
-<legend>Format of the uploaded result files <button type="button" class="help" aria-label="Help for Format of the uploaded result files" aria-describedby="tip1">?</button><span role="tooltip" id="tip1" hidden>Select STRUCTURE for reports with individual IDs. Select ADMIXTURE for numeric proportions alone, including Q matrices from other programs.</span></legend>
-<div class="choice"><label><input type="radio" name="inputtype" value="structure" checked>STRUCTURE</label>
+<legend>Format of the uploaded result files</legend>
+<div class="choice"><label><input type="radio" name="inputtype" value="structure" checked>STRUCTURE</label> <button type="button" class="help" aria-label="Help for STRUCTURE" aria-describedby="tipStructure">?</button><span role="tooltip" id="tipStructure" hidden>choose this option if your results were generated using STRUCTURE</span>
 <a href="examples/Structure_toy_data.zip" download>Example ZIP</a></div>
-<div class="choice"><label><input type="radio" name="inputtype" value="admixture">ADMIXTURE</label>
+<div class="choice"><label><input type="radio" name="inputtype" value="admixture">ADMIXTURE</label> <button type="button" class="help" aria-label="Help for ADMIXTURE" aria-describedby="tipAdmixture">?</button><span role="tooltip" id="tipAdmixture" hidden>choose this option if your results were generated using a STRUCTURE-like program other than STRUCTURE, and are uploaded as simple Q-matrices. </span>
 <a href="examples/Admixture_toy_data.zip" download>Example ZIP</a></div>
-<small>Choose ADMIXTURE for simple Q matrices from other STRUCTURE-like programs.</small>
+
 </fieldset></div>
 <div id="labelsBox">
-<label for="labels"><b>Upload labels file for DISTRUCT</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload labels file for DISTRUCT (optional)" aria-describedby="tip2">?</button><span role="tooltip" id="tip2" hidden>List each population ID followed by its display name. Match the IDs in the STRUCTURE reports and list populations in the desired plot order.</span> · <a href="examples/toy_data_labels.txt" download>Example labels</a>
-<small>One population ID and name per line. File order sets the plot order.</small>
+<label for="labels"><b>Upload labels file for DISTRUCT</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload labels file for DISTRUCT (optional)" aria-describedby="tip2">?</button><span role="tooltip" id="tip2" hidden>Please see the manual for details of the label file format</span> · <a href="examples/toy_data_labels.txt" download>Example labels</a>
+
 <input type="file" name="distructLabelsFile" id="labels">
 </div>
 <div id="popBox" hidden>
-<label for="pop"><b>Upload populations file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload populations file (optional)" aria-describedby="tip3">?</button><span role="tooltip" id="tip3" hidden>Supply one population code per individual in matrix row order. Without this file, all individuals appear in one group.</span> · <a href="examples/toy_data_populations_file.txt" download>Example populations</a>
-<small>One population code or name per individual, in Q matrix row order. Avoid blank lines. Codes such as 01 and 1 are distinct. Omit this file to plot all individuals as one group.</small>
+<label for="pop"><b>Upload populations file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload populations file (optional)" aria-describedby="tip3">?</button><span role="tooltip" id="tip3" hidden>This file contains the population codes for the data provided in simple Q-matrix format. The number and order of individuals should match the data. Please see the manual for further details. </span> · <a href="examples/toy_data_populations_file.txt" download>Example populations</a>
+
 <input type="file" id="pop" name="populations_file">
 </div>
 <button type="button" id="toggleOptions" aria-expanded="false" aria-controls="advanced">Advanced Options</button>
@@ -127,12 +138,12 @@ button[type=submit]{background:#9cb57b;color:#101b09;border:1px solid #708b50}
 </fieldset>
 <button type="button" id="defaults">Restore computational defaults</button>
 <h3 style="margin-top:24px">Graphical options</h3>
-<label for="draw"><b>Upload a DISTRUCT drawparams file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload a DISTRUCT drawparams file (optional)" aria-describedby="tip8">?</button><span role="tooltip" id="tip8" hidden>Start from the example drawparams file to change label orientation and plot styling. CLUMPAK sets the file paths and dimensions.</span> · <a href="examples/drawparams.txt" download>Example drawparams</a>
+<label for="draw"><b>Upload a DISTRUCT drawparams file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload a DISTRUCT drawparams file (optional)" aria-describedby="tip8">?</button><span role="tooltip" id="tip8" hidden>This file is identical to the drawparams file used by DISTRUCT. Please see the manual for details</span> · <a href="examples/drawparams.txt" download>Example drawparams</a>
 <small>Use the example for vertical population labels. CLUMPAK sets the input files, dimensions and individual width automatically and turns off top labels.</small>
 <input type="file" id="draw" name="drawparamsFile">
 <button id="clearDraw" type="button" hidden>Remove drawparams</button>
 <div style="margin-top:18px">
-<label for="colors"><b>Upload a DISTRUCT colors file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload a DISTRUCT colors file (optional)" aria-describedby="tip9">?</button><span role="tooltip" id="tip9" hidden>Assign a color to each cluster number through the largest K. Use the example file for the format and supported color names.</span> · <a href="examples/colors_file.txt" download>Example colors</a>
+<label for="colors"><b>Upload a DISTRUCT colors file</b> (optional)</label> <button type="button" class="help" aria-label="Help for Upload a DISTRUCT colors file (optional)" aria-describedby="tip9">?</button><span role="tooltip" id="tip9" hidden>This file specifies the colors to be used by DISTRUCT. Please see the manual for details</span> · <a href="examples/colors_file.txt" download>Example colors</a>
 <small>Use one cluster ID and color per line, such as <code>1 blue</code> or <code>2 color58</code>. Include every ID from 1 through the largest K. For grayscale, use shades from 0 to 1.</small>
 <input type="file" id="colors" name="colorsFile">
 <button id="clearColors" type="button" hidden>Remove colors</button>
@@ -151,7 +162,7 @@ button[type=submit]{background:#9cb57b;color:#101b09;border:1px solid #708b50}
 <div class="scroll"><table><thead><tr><th>K</th><th>Cutoff</th><th>Mode</th><th>Runs</th><th>Mean similarity</th><th>Run indices (from 0)</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="plots"></div>
 </section>
-<footer>Prof. Itay Mayrose Lab · Plant Evolution, Bioinformatics &amp; Comparative Genomics</footer>
+
 </main>
 <script>
 'use strict';
