@@ -42,14 +42,15 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 <section>
 <h2>Run Main Pipeline</h2>
 <details><summary>Instructions</summary>
-<p>Use runs from the same dataset with individuals in the same order. Upload one ZIP containing the runs or a ZIP containing separate archives for each value of K. You can also choose a single run.</p>
-<p>For STRUCTURE, use the original output files. For ADMIXTURE or another program, use one plain Q matrix per run, with one row per individual and one column per cluster. Separate values with spaces or tabs and omit headers and IDs.</p>
+<p>Use runs from the same dataset with individuals in the same order. Upload one ZIP containing the runs or a ZIP containing separate archives for each value of K. For a single run, zip the text file first.</p>
+<p>For STRUCTURE, use the original output files. For ADMIXTURE or another program, use one plain Q matrix per run, with one row per individual and one column per cluster. Use decimal proportions separated by spaces or tabs, without headers or IDs. Rows must sum to 1 within 0.01.</p>
 <p>To try the examples, download the ZIP beside the format and the matching optional text file below. Choose both files without unpacking the ZIP. Keep this page open until results are ready.</p>
 </details>
 <form id="run" name="structureServerForm">
 <fieldset id="inputs">
 <label for="data"><b>Upload ZIP file containing STRUCTURE or ADMIXTURE runs</b></label>
-<input type="file" name="structureZipFile" id="data" required>
+<input type="file" name="structureZipFile" id="data" accept=".zip" required>
+<small>ZIP required, including for a single run. Up to 5,000 individuals and 102.4 MB across all uploads.</small>
 <div class="group"><fieldset>
 <legend>Format of the uploaded result files</legend>
 <div class="choice"><label><input type="radio" name="inputtype" value="structure" checked>STRUCTURE</label>
@@ -65,7 +66,7 @@ figure{margin-top:25px}figcaption{font-weight:600}img{display:block;width:100%;h
 </div>
 <div id="popBox" hidden>
 <label for="pop"><b>Upload populations file</b> (optional)</label> · <a href="examples/toy_data_populations_file.txt" download>Example populations</a>
-<small>One population code or name per individual, in Q matrix row order. Omit this file to plot all individuals as one group.</small>
+<small>One population code or name per individual, in Q matrix row order. Avoid blank lines. Codes such as 01 and 1 are distinct. Omit this file to plot all individuals as one group.</small>
 <input type="file" id="pop" name="populations_file">
 </div>
 <button type="button" id="toggleOptions" aria-expanded="false" aria-controls="advanced">Advanced Options</button>
@@ -243,10 +244,12 @@ form.onsubmit=e=>{
   if(format==='structure')request.labels=el('labels').files[0];
   else request.popFile=el('pop').files[0];
   clearResults();
+  const total=['structure','popFile','labels','colors','draw'].reduce((sum,key)=>sum+(request[key]?.size||0),0);
+  if(total>102400000)return finish('Combined uploads exceed 102,400,000 bytes.',true);
   busy(true);
   el('status').textContent='Starting analysis…';
   try{
-    worker=new Worker('mcl-worker-v12.js');
+    worker=new Worker('mcl-worker-v13.1.js');
     worker.onerror=e=>finish(e.message||'Could not load the pipeline. Check the site files and open the page over HTTPS.',true);
     worker.onmessage=({data})=>{
       if(data.error)return finish(data.error,true);
